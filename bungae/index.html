@@ -164,7 +164,7 @@ const adminBox=()=>popup(false,h('h2',{},'비밀번호 초기화'),h('form',{ons
   h('button',{type:'submit',className:'btn'},'초기화')));
 function settings(){
   popup(false,h('h2',{},'내 설정'),h('form',{onsubmit:onsubmit(async f=>{const job=f.get('job').trim(),area=f.get('area').trim();await call('POST','profile',{job,area});me.job=job;me.area=area;dlg.close();toast('저장했습니다')})},
-    h('div',{className:'in'},field('job','직무',{value:me.job,maxLength:30}),field('area','지역',{value:me.area,maxLength:30})),
+    h('div',{className:'in'},field('job','직무',{value:me.job,maxLength:30}),field('area','회사 지역',{value:me.area,maxLength:30})),
     h('button',{type:'submit',className:'btn'},'저장')));
 }
 const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,h('button',{className:'logout',onclick:()=>{settings();dlg.addEventListener('close',()=>route(),{once:true})}},'내 설정'),me.admin?h('button',{className:'logout',onclick:adminBox},'관리'):null,h('button',{className:'logout',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
@@ -325,7 +325,13 @@ function eventView(e){
       if(x.members.includes(n)&&x.payer!==n){if(paid>=share(x))paid-=share(x);else open.add(x.id)}
     const items=e.expenses.filter(x=>x.round===rid&&x.members.includes(n));
     return items.length?{items,owe,done:!owe.length||!items.some(x=>open.has(x.id)),amount:items.reduce((a,x)=>a+share(x),0)}:null};
-  const copyBtn=b=>h('button',{'data-copy':b.amount,className:b.done?'done':'',onclick:()=>copy(String(b.amount),'복사됨')},won(b.amount),h('em',{},b.done?'완료':'복사'));
+  // 내가 계산한 건은 받은 돈을 바로 완료 처리하고, 아니면 금액을 복사
+  const due=b=>b.owe.filter(t=>t.dst===nick);
+  const finish=async b=>{const list=due(b), sum=list.reduce((a,t)=>a+t.amount,0);
+    if(sum!==b.amount&&!confirm(`남은 금액 ${won(sum)}을 모두 완료 처리할까요?`))return;
+    try{for(const t of list)await call('POST',`events/${e.id}/pay`,t)}catch{}await reload()};
+  const copyBtn=b=>{const mine=!b.done&&due(b).length>0;
+    return h('button',{'data-copy':b.amount,className:b.done?'done':'',onclick:()=>mine?finish(b):copy(String(b.amount),'복사됨')},won(b.amount),h('em',{},b.done?'완료':mine?'완료하기':'복사'))};
 
   const expenseForm=r=>{
     const going=r.rsvp.filter(p=>p.status==='yes').map(p=>p.nick);
@@ -367,10 +373,9 @@ function eventView(e){
       !payers.length?null:me?payers.map(p=>accountBox(e,p,(e.transfers.find(t=>t.src===nick&&t.dst===p)||{}).amount)):h('button',{className:'acct',onclick:()=>need(reload)},h('span',{},h('small',{},payers.join(', ')),'계좌'),h('em',{},'QR · 복사 ›')),
       me&&payers.includes(nick)?h('button',{className:'btn sub',onclick:editAccount},me.account?'내 계좌 바꾸기':'내 계좌 등록'):null,
       billed.length?h('div',{className:'sum'},billed.map((n,i)=>{
-        const b=bill(n,r.id), mine=b.done?[]:b.owe.filter(t=>t.src===nick||t.dst===nick), paid=b.done?e.payments.filter(p=>p.src===n&&(p.src===nick||p.dst===nick)):[];
+        const b=bill(n,r.id), paid=b.done?e.payments.filter(p=>p.src===n&&(p.src===nick||p.dst===nick)):[];
         return h('div',{className:b.items.length>1?'l':''},
           h('span',{},`${i+1}. ${n}`,h('small',{},b.items.length>1?b.items.map(x=>`${x.label} ${won(share(x))}`).join(' + '):b.items[0].label,
-            mine.map(t=>h('button',{className:'link',onclick:()=>act('POST',`events/${e.id}/pay`,t)},(t.src===nick?'보냈어요':'받았어요')+(t.amount===b.amount?'':' '+won(t.amount)))),
             paid.map(p=>h('button',{className:'link',onclick:()=>confirm(n+' 완료를 취소할까요?')&&act('DELETE','pay/'+p.id)},'완료 취소')))),
           copyBtn(b))})):null,
       people.length?add:null];
