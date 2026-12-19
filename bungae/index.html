@@ -116,6 +116,7 @@ dialog .btn{margin-top:8px}
 .pinline{display:flex;align-items:center;gap:8px}
 .eye{flex:none;width:32px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .eye[aria-pressed=true]{color:var(--ink)}.eye[aria-pressed=true] .slash{display:none}
+.by{display:block}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -195,7 +196,7 @@ function calendar(events,today,rows){
   return box;
 }
 async function listView(n){
-  const events=await call('GET','events'),my=me;
+  const events=await call('GET','events');
   if(n!==seq)return;
   const now=new Date(), today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   const undated=events.filter(e=>!e.at);
@@ -207,9 +208,6 @@ async function listView(n){
     me&&me.admin?h('button',{className:'btn',onclick:()=>{location.hash='#/new'}},'번개 만들기'):null,
     calendar(events,today,rows),
     undated.length?h('div',{className:'section'},h('h2',{},'날짜 미정'),rows(undated)):null,
-    me?h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
-      h('div',{className:'in'},field('account','내 계좌',{value:my.account,maxLength:60,placeholder:'은행 계좌번호 예금주'})),
-      h('button',{type:'submit',className:'btn sub'},'계좌 저장')):null,
     me&&me.admin?h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('who').trim();if(nick&&confirm(nick+' 비밀번호를 초기화할까요?')){await call('POST','reset',{nick});toast('초기화했습니다')}})},
       h('div',{className:'in'},field('who','비밀번호 초기화',{maxLength:20,placeholder:'닉네임'})),
       h('button',{type:'submit',className:'btn sub'},'초기화')):null);
@@ -305,6 +303,9 @@ function eventView(e){
       h('div',{className:'chips'},people.map(n=>h('label',{},h('input',{type:'checkbox',name:'m',value:n,checked:going.includes(n)}),n))),
       h('button',{type:'submit',className:'btn sub'},'지출 추가'));
   };
+  const editAccount=()=>popup(false,h('h2',{},'내 계좌'),h('form',{onsubmit:onsubmit(async f=>{const account=f.get('account');await call('POST','account',{account});me.account=account;dlg.close();await reload()})},
+    h('div',{className:'in'},field('account','은행 계좌번호 예금주',{value:me.account,maxLength:60})),
+    h('button',{type:'submit',className:'btn'},'저장')));
   const settleBox=r=>{
     const list=e.expenses.filter(x=>x.round===r.id), total=list.reduce((a,x)=>a+x.amount,0);
     const billed=people.filter(n=>bill(n,r.id)), payers=[...new Set(list.map(x=>x.payer))];
@@ -314,10 +315,12 @@ function eventView(e){
     return [
       list.length?h('dl',{className:'calc'},
         list.map(x=>h('div',{},h('dt',{},`${x.label} (${x.members.length}명, 1인 ${won(share(x))})`,
-          (x.author===nick||boss)?h('button',{className:'link',onclick:()=>confirm(x.label+' 삭제할까요?')&&act('DELETE','expense/'+x.id)},'삭제'):null),h('dd',{},won(x.amount)))),
+          (x.author===nick||boss)?h('button',{className:'link',onclick:()=>confirm(x.label+' 삭제할까요?')&&act('DELETE','expense/'+x.id)},'삭제'):null,
+          h('span',{className:'by'},h('span',{className:x.payer===nick?'tag yes':'tag'},x.payer===nick?'내가 결제':x.payer+' 결제'))),h('dd',{},won(x.amount)))),
         h('div',{className:'total'},h('dt',{},'합계'),h('dd',{},won(total)))):null,
       r.receipt?h('button',{className:'btn',onclick:()=>need(async()=>{const d=await call('GET',`rounds/${r.id}/receipt`);popup(true,h('img',{src:d.img,alt:'영수증',className:'receipt'}))})},'영수증 보기'):null,
       !payers.length?null:me?payers.map(p=>accountBox(e,p,(e.transfers.find(t=>t.src===nick&&t.dst===p)||{}).amount)):h('button',{className:'acct',onclick:()=>need(reload)},h('span',{},h('small',{},payers.join(', ')),'계좌'),h('em',{},'QR · 복사 ›')),
+      me&&payers.includes(nick)?h('button',{className:'btn sub',onclick:editAccount},me.account?'내 계좌 바꾸기':'내 계좌 등록'):null,
       billed.length?h('div',{className:'sum'},billed.map((n,i)=>{
         const b=bill(n,r.id), mine=b.done?[]:b.owe.filter(t=>t.src===nick||t.dst===nick), paid=b.done?e.payments.filter(p=>p.src===n&&(p.src===nick||p.dst===nick)):[];
         return h('div',{className:b.items.length>1?'l':''},
