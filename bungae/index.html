@@ -113,6 +113,9 @@ dialog .btn{margin-top:8px}
 .cell.today i{background:var(--ink2);color:#fff}
 .ev{display:block;margin-top:3px;padding:2px 4px;border-radius:4px;background:var(--t-yel-bg);color:var(--t-yel);font-size:11px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .ev.old{background:#f1f1ef;color:var(--muted)}
+.pinline{display:flex;align-items:center;gap:8px}
+.eye{flex:none;width:32px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.eye[aria-pressed=true]{color:var(--ink)}.eye[aria-pressed=true] .slash{display:none}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -158,7 +161,14 @@ function need(then){
     h('div',{className:'in'},field('nick','카톡방 닉네임',{required:true,maxLength:20,autocomplete:'username'})),
     h('button',{type:'submit',className:'btn'},'다음')));
   const password=(nick,exists)=>{
-    const pin=(name,title)=>field(name,title,{required:true,type:'password',inputMode:'numeric',pattern:'[0-9]{4,8}',maxLength:8,autocomplete:exists?'current-password':'new-password'});
+    const pin=(name,title)=>{
+      const label=field(name,title,{required:true,type:'password',inputMode:'numeric',pattern:'[0-9]{4,8}',maxLength:8,autocomplete:exists?'current-password':'new-password'});
+      const input=label.querySelector('input'), eye=h('button',{type:'button',className:'eye','aria-label':'비밀번호 보기','aria-pressed':'false'});
+      eye.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>';
+      eye.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';eye.setAttribute('aria-pressed',String(show))});
+      const line=h('span',{className:'pinline'});label.append(line);line.append(input,eye);
+      return label;
+    };
     show(h('h2',{},nick),h('form',{onsubmit:onsubmit(async f=>{
         if(!exists&&f.get('pin')!==f.get('pin2'))return toast('비밀번호가 서로 다릅니다');
         const d=await call('POST','login',{nick,pin:f.get('pin')});token=d.token;store.set(token);me=await call('GET','me');dlg.close();await then()})},
