@@ -148,7 +148,7 @@ const label={yes:'참석',maybe:'미정',no:'불참'};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
 const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
 const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(ev.target))}catch{}finally{b.disabled=false}};
-const topbar=back=>back||me?h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{},me.nick):null):null;
+const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{},me.nick):h('button',{className:'link',onclick:()=>need(route)},'본인 확인'));
 const dlg=document.getElementById('dlg');
 // 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
 function need(then){
@@ -194,7 +194,7 @@ async function listView(n){
     h('span',{style:'flex:none;text-align:right'},`${e.yes}명`,e.mine?h('small',{},label[e.mine]):null)))):null;
   put(topbar(false),
     h('div',{className:'head'},h('h1',{},'IT 산업군 번개')),
-    h('button',{className:'btn',onclick:()=>need(()=>{location.hash='#/new'})},'번개 만들기'),
+    me&&me.admin?h('button',{className:'btn',onclick:()=>{location.hash='#/new'}},'번개 만들기'):null,
     calendar(events,today,rows),
     undated.length?h('div',{className:'section'},h('h2',{},'날짜 미정'),rows(undated)):null,
     me?h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
@@ -382,7 +382,7 @@ async function route(){
     if(token&&!me){try{me=await call('GET','me')}catch{if(token)throw 0;return}}
     const m=location.hash.match(/^#\/e\/(\d+)/);
     if(m){const e=await call('GET','events/'+m[1]);if(n===seq)eventView(e)}
-    else if(location.hash==='#/new'&&me)formView();
+    else if(location.hash==='#/new'&&me&&me.admin)formView();
     else await listView(n);
   }catch{ if(location.hash.startsWith('#/e/'))location.hash='#/' }
 }
