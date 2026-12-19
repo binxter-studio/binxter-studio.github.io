@@ -155,15 +155,15 @@ const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelecto
 const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{},me.nick):h('button',{className:'link',onclick:()=>need(route)},'본인 확인'));
 const dlg=document.getElementById('dlg');
 // 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
-function need(then){
-  if(token&&me)return then();
+function need(then,invite){
+  if(token&&me&&!invite)return then();
   const show=(...kids)=>popup(false,...kids);
   const ask=()=>show(h('h2',{},'본인 확인'),h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('nick').trim();if(nick)password(nick,(await call('POST','check',{nick})).exists)})},
     h('div',{className:'in'},field('nick','카톡방 닉네임',{required:true,maxLength:20,autocomplete:'username'})),
     h('button',{type:'submit',className:'btn'},'다음')));
-  const password=(nick,exists)=>{
+  const password=(nick,exists,code)=>{
     const pin=(name,title)=>{
-      const label=field(name,title,{required:true,type:'password',inputMode:'numeric',pattern:'[0-9]{4,8}',maxLength:8,autocomplete:exists?'current-password':'new-password'});
+      const label=field(name,title,{required:true,type:'password',inputMode:'numeric',pattern:code&&!exists?'[0-9]{6,8}':'[0-9]{4,8}',maxLength:8,autocomplete:exists?'current-password':'new-password'});
       const input=label.querySelector('input'), eye=h('button',{type:'button',className:'eye','aria-label':'비밀번호 보기','aria-pressed':'false'});
       eye.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>';
       eye.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';eye.setAttribute('aria-pressed',String(show))});
@@ -172,11 +172,11 @@ function need(then){
     };
     show(h('h2',{},nick),h('form',{onsubmit:onsubmit(async f=>{
         if(!exists&&f.get('pin')!==f.get('pin2'))return toast('비밀번호가 서로 다릅니다');
-        const d=await call('POST','login',{nick,pin:f.get('pin')});token=d.token;store.set(token);me=await call('GET','me');dlg.close();await then()})},
-      h('div',{className:'in'},pin('pin',exists?'비밀번호':'새 비밀번호 4~8자리'),exists?null:pin('pin2','한 번 더')),
+        const d=await call('POST','login',{nick,pin:f.get('pin'),invite:code});token=d.token;store.set(token);me=await call('GET','me');dlg.close();await then()})},
+      h('div',{className:'in'},pin('pin',exists?'비밀번호':code?'새 비밀번호 6~8자리':'새 비밀번호 4~8자리'),exists?null:pin('pin2','한 번 더')),
       h('button',{type:'submit',className:'btn'},exists?'확인':'비밀번호 설정')));
   };
-  ask();
+  if(invite)password(invite.nick,invite.exists,invite.code);else ask();
 }
 let month=null;
 function calendar(events,today,rows){
@@ -393,7 +393,9 @@ async function route(){
   try{
     if(token&&!me){try{me=await call('GET','me')}catch{if(token)throw 0;return}}
     const inv=location.hash.match(/^#\/invite\/([\w-]+)/);
-    if(inv){const d=await call('POST','invite',{code:inv[1]});token=d.token;store.set(token);me=null;location.replace('#/');return}
+    if(inv){const d=await call('POST','invite',{code:inv[1]});
+      if(me&&me.nick===d.nick){location.replace('#/');return}
+      await listView(n);need(async()=>{location.hash='#/'},{...d,code:inv[1]});return}
     const m=location.hash.match(/^#\/e\/(\d+)/);
     if(m){const e=await call('GET','events/'+m[1]);if(n===seq)eventView(e)}
     else if(location.hash==='#/new'&&me&&me.admin)formView();
