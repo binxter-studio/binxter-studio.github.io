@@ -335,7 +335,7 @@ function eventView(e){
 
   put(topbar(true),
     h('h1',{},e.title),
-    h('div',{className:'meta'},h('span',{},shortDate(e.at)),h('span',{},'만든 사람 '+e.owner),
+    h('div',{className:'meta'},h('span',{},shortDate(e.at)),
       h('button',{onclick:()=>copy(location.href,'링크를 복사했습니다')},'링크 복사'),
       e.at?h('a',{href:`${BASE}api/events/${e.id}/ics`},'아이폰 캘린더'):null,
       boss?[h('button',{onclick:()=>formView(e)},'번개 수정'),h('button',{onclick:async()=>{if(confirm('이 번개를 삭제할까요?')){await call('DELETE','events/'+e.id);location.hash='#/'}}},'번개 삭제')]:null),
