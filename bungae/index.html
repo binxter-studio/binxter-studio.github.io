@@ -156,7 +156,10 @@ const label={yes:'참석',maybe:'미정',no:'불참'};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
 const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
 const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(ev.target))}catch{}finally{b.disabled=false}};
-const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,h('button',{className:'logout',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
+const adminBox=()=>popup(false,h('h2',{},'비밀번호 초기화'),h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('who').trim();if(nick&&confirm(nick+' 비밀번호를 초기화할까요?')){await call('POST','reset',{nick});dlg.close();toast('초기화했습니다')}})},
+  h('div',{className:'in'},field('who','닉네임',{required:true,maxLength:20})),
+  h('button',{type:'submit',className:'btn'},'초기화')));
+const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,me.admin?h('button',{className:'logout',onclick:adminBox},'관리'):null,h('button',{className:'logout',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
 const dlg=document.getElementById('dlg');
 // 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
 function need(then,invite){
@@ -211,10 +214,7 @@ async function listView(n){
     h('div',{className:'head'},h('h1',{},'IT 산업군 번개')),
     me&&me.admin?h('button',{className:'btn',onclick:()=>{location.hash='#/new'}},'번개 만들기'):null,
     calendar(events,today,rows),
-    undated.length?h('div',{className:'section'},h('h2',{},'날짜 미정'),rows(undated)):null,
-    me&&me.admin?h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('who').trim();if(nick&&confirm(nick+' 비밀번호를 초기화할까요?')){await call('POST','reset',{nick});toast('초기화했습니다')}})},
-      h('div',{className:'in'},field('who','비밀번호 초기화',{maxLength:20,placeholder:'닉네임'})),
-      h('button',{type:'submit',className:'btn sub'},'초기화')):null);
+    undated.length?h('div',{className:'section'},h('h2',{},'날짜 미정'),rows(undated)):null);
 }
 function formView(e){
   const rounds=h('div',{className:'section'});
