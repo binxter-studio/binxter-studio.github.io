@@ -139,8 +139,9 @@ function h(tag,props,...kids){
   el.append(...clean(kids));
   return el;
 }
-let timer;
-function toast(t){if(!t)return;const e=document.getElementById('toast'),d=document.getElementById('dlg');(d.open?d:document.body).append(e);e.textContent=t;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,2200)}
+// 창을 새로 그려도 안내 요소는 남게 붙들어 둔다
+let timer;const toastEl=document.getElementById('toast');
+function toast(t){if(!t)return;const e=toastEl,d=document.getElementById('dlg');(d.open?d:document.body).append(e);e.textContent=t;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,2200)}
 const shortDate=at=>{if(!at)return '날짜 미정';const d=new Date(at+'T00:00');return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`};
 async function call(method,path,body){
   const r=await fetch(BASE+'api/'+path,{method,headers:{'Content-Type':'application/json',...(token?{'X-Token':token}:{})},body:body?JSON.stringify(body):undefined});
@@ -153,7 +154,7 @@ const label={yes:'참석',maybe:'미정',no:'불참'};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
 const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
 const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(ev.target))}catch{}finally{b.disabled=false}};
-const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{},me.nick):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
+const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,h('button',{className:'link',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
 const dlg=document.getElementById('dlg');
 // 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
 function need(then,invite){
