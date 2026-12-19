@@ -44,9 +44,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink2);outline-offse
 [data-copy]:active{transform:translateY(2px);box-shadow:none}
 .seat [data-copy]{flex-direction:column;gap:3px;width:100%;margin-top:auto;padding:4px 0;font-size:12.5px}
 
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.seg button{padding:10px;border:1px solid var(--line);border-radius:8px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.rsvp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 14px;background:var(--warm);border-radius:999px}
+.rsvp>span{font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg{display:flex;gap:2px}
+.seg button{min-width:58px;padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+.seg button:hover{background:rgba(0,0,0,.05)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,15,15,.14)}
+.seg button[aria-pressed=true].yes{background:var(--accent);color:var(--on)}
 .label{font-size:13px;color:var(--muted);margin-bottom:-6px}
 
 .calc{margin:0;border-top:1px solid var(--line)}
@@ -233,12 +237,49 @@ function eventView(e){
   const act=async(m,p,b)=>{try{eventView(await call(m,p,b))}catch{ try{await reload()}catch{} }};
   const boss=!!me&&(me.admin||e.owner===nick);
   const people=[...new Set(e.rounds.flatMap(r=>r.rsvp).map(p=>p.nick))];
-  const total=e.expenses.reduce((a,x)=>a+x.amount,0), roundNo=id=>(e.rounds.find(r=>r.id===id)||{}).no;
-  // 사람별로 낼 금액. 남은 송금이 없으면 완료
-  const share=x=>Math.ceil(x.amount/x.members.length/10)*10;
-  const bill=n=>{const items=e.expenses.filter(x=>x.members.includes(n)), owe=e.transfers.filter(t=>t.src===n);
-    return items.length?{items,owe,done:!owe.length,amount:owe.length?owe.reduce((a,t)=>a+t.amount,0):items.reduce((a,x)=>a+share(x),0)}:null};
-  const copyBtn=b=>h('button',{'data-copy':b.amount,className:b.done?'done':'',onclick:ev=>{ev.stopPropagation();copy(String(b.amount),'복사됨')}},won(b.amount),h('em',{},b.done?'완료':'복사'));
+    const share=x=>Math.ceil(x.amount/x.members.length/10)*10;
+  // 차수별로 낼 금액. 보낸 돈은 먼저 올라온 지출부터 채운다
+  const bill=(n,rid)=>{
+    let paid=e.payments.filter(p=>p.src===n).reduce((a,p)=>a+p.amount,0);
+    const owe=e.transfers.filter(t=>t.src===n), open=new Set();
+    for(const x of [...e.expenses].sort((a,b)=>a.id-b.id))
+      if(x.members.includes(n)&&x.payer!==n){if(paid>=share(x))paid-=share(x);else open.add(x.id)}
+    const items=e.expenses.filter(x=>x.round===rid&&x.members.includes(n));
+    return items.length?{items,owe,done:!owe.length||!items.some(x=>open.has(x.id)),amount:items.reduce((a,x)=>a+share(x),0)}:null};
+  const copyBtn=b=>h('button',{'data-copy':b.amount,className:b.done?'done':'',onclick:()=>copy(String(b.amount),'복사됨')},won(b.amount),h('em',{},b.done?'완료':'복사'));
+
+  const expenseForm=r=>{
+    const going=r.rsvp.filter(p=>p.status==='yes').map(p=>p.nick);
+    return h('form',{onsubmit:onsubmit(async f=>{eventView(await call('POST',`events/${e.id}/expense`,{round:r.id,label:f.get('label'),amount:f.get('amount'),payer:f.get('payer'),members:f.getAll('m')}))})},
+      h('div',{className:'in'},
+        field('label','항목',{required:true,maxLength:40}),
+        field('amount','금액',{required:true,inputMode:'numeric',pattern:'[0-9,]+'}),
+        h('label',{},'결제한 사람',h('select',{name:'payer'},people.map(n=>h('option',{value:n,selected:n===nick},n))))),
+      h('div',{className:'chips'},people.map(n=>h('label',{},h('input',{type:'checkbox',name:'m',value:n,checked:going.includes(n)}),n))),
+      h('button',{type:'submit',className:'btn sub'},'지출 추가'));
+  };
+  const settleBox=r=>{
+    const list=e.expenses.filter(x=>x.round===r.id), total=list.reduce((a,x)=>a+x.amount,0);
+    const billed=people.filter(n=>bill(n,r.id)), payers=[...new Set(list.map(x=>x.payer))];
+    const add=h('button',{className:'btn sub',onclick:()=>need(async()=>{
+      if(me.nick!==nick){await reload();return}
+      add.replaceWith(expenseForm(r))})},r.no+'차 지출 추가');
+    return [
+      list.length?h('dl',{className:'calc'},
+        list.map(x=>h('div',{},h('dt',{},`${x.label} (${x.members.length}명, 1인 ${won(share(x))})`,
+          (x.author===nick||boss)?h('button',{className:'link',onclick:()=>confirm(x.label+' 삭제할까요?')&&act('DELETE','expense/'+x.id)},'삭제'):null),h('dd',{},won(x.amount)))),
+        h('div',{className:'total'},h('dt',{},'합계'),h('dd',{},won(total)))):null,
+      r.receipt?h('button',{className:'btn',onclick:()=>need(async()=>{const d=await call('GET',`rounds/${r.id}/receipt`);popup(true,h('img',{src:d.img,alt:'영수증',className:'receipt'}))})},'영수증 보기'):null,
+      !payers.length?null:me?payers.map(p=>accountBox(e,p,(e.transfers.find(t=>t.src===nick&&t.dst===p)||{}).amount)):h('button',{className:'acct',onclick:()=>need(reload)},h('span',{},h('small',{},payers.join(', ')),'계좌'),h('em',{},'QR · 복사 ›')),
+      billed.length?h('div',{className:'sum'},billed.map((n,i)=>{
+        const b=bill(n,r.id), mine=b.done?[]:b.owe.filter(t=>t.src===nick||t.dst===nick), paid=b.done?e.payments.filter(p=>p.src===n&&(p.src===nick||p.dst===nick)):[];
+        return h('div',{className:b.items.length>1?'l':''},
+          h('span',{},`${i+1}. ${n}`,h('small',{},b.items.length>1?b.items.map(x=>`${x.label} ${won(share(x))}`).join(' + '):b.items[0].label,
+            mine.map(t=>h('button',{className:'link',onclick:()=>act('POST',`events/${e.id}/pay`,t)},(t.src===nick?'보냈어요':'받았어요')+(t.amount===b.amount?'':' '+won(t.amount)))),
+            paid.map(p=>h('button',{className:'link',onclick:()=>confirm(n+' 완료를 취소할까요?')&&act('DELETE','pay/'+p.id)},'완료 취소')))),
+          copyBtn(b))})):null,
+      people.length?add:null];
+  };
 
   const roundBox=r=>{
     const my=r.rsvp.find(p=>p.nick===nick)||{}, path=`rounds/${r.id}/`;
@@ -250,12 +291,11 @@ function eventView(e){
       await act('POST',path+'seat',{no})});
     const yes=r.rsvp.filter(p=>p.status==='yes');
     const card=(n,i,opt={})=>{
-      const b=opt.money&&bill(n), p=r.rsvp.find(x=>x.nick===n)||{};
-      const many=b&&b.items.filter(x=>x.round===r.id).length>1;
+      const b=opt.money&&bill(n,r.id), p=r.rsvp.find(x=>x.nick===n)||{};
+      const many=b&&b.items.length>1;
       const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),p.fresh&&p.status==='yes'?h('span',{className:'tag yes'},'신규'):null,p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null];
       const tap=opt.tap||(me&&me.admin&&n!==nick?()=>confirm(n+' 님을 명단에서 뺄까요?')&&act('POST',path+'rsvp',{nick:n,status:null}):null);
-      return h('div',{className:'seat'+(n===nick?' me':many?' l':'')},tap?h('button',{className:'who',onclick:tap},kids):h('div',{className:'who'},kids),
-        b&&b.items.some(x=>x.round===r.id)?copyBtn(b):null);
+      return h('div',{className:'seat'+(n===nick?' me':many?' l':'')},tap?h('button',{className:'who',onclick:tap},kids):h('div',{className:'who'},kids));
     };
     const grid=(list,money)=>h('div',{className:'row',style:'--n:4'},list.map((p,i)=>card(p.nick,i+1,{money})));
     let tables=null;
@@ -278,46 +318,14 @@ function eventView(e){
         e.at?h('a',{href:gcal(e,r),target:'_blank',rel:'noopener'},'구글 캘린더'):null,
         my.status||boss?h('label',{},r.receipt?'영수증 바꾸기':'영수증 올리기',h('input',{type:'file',accept:'image/*',hidden:true,onchange:async ev=>{const f=ev.target.files[0];if(!f)return;try{await call('POST',path+'receipt',{img:await shrink(f)});await reload();toast('올렸습니다')}catch{toast('올리지 못했습니다')}}})):null,
         r.booker?h('span',{},'예약자 '+r.booker):null),
-      h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{'aria-pressed':String(my.status===s),onclick:()=>vote(s)},label[s]))),
+      h('div',{className:'rsvp'},h('span',{},my.status?'내 응답':'참석하시나요?'),
+        h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{className:s,'aria-pressed':String(my.status===s),onclick:()=>vote(s)},label[s])))),
       my.status==='yes'?h('div',{className:'chips'},h('label',{},h('input',{type:'checkbox',checked:!!my.fresh,onchange:ev=>act('POST',path+'rsvp',{fresh:ev.target.checked})}),'신규신청')):null,
       tables,
       standing.length?grid(standing,true):null,
-      ['maybe','no'].map(s=>{const l=r.rsvp.filter(p=>p.status===s);return l.length?[h('div',{className:'label'},`${label[s]} ${l.length}`),grid(l)]:null}));
+      ['maybe','no'].map(s=>{const l=r.rsvp.filter(p=>p.status===s);return l.length?[h('div',{className:'label'},`${label[s]} ${l.length}`),grid(l)]:null}),
+      settleBox(r));
   };
-
-  const calc=e.expenses.length?h('dl',{className:'calc'},
-    e.expenses.map(x=>h('div',{},h('dt',{},`${e.rounds.length>1?roundNo(x.round)+'차 ':''}${x.label} (${x.members.length}명, 1인 ${won(share(x))})`,
-      (x.author===nick||boss)?h('button',{className:'link',onclick:()=>confirm(x.label+' 삭제할까요?')&&act('DELETE','expense/'+x.id)},'삭제'):null),h('dd',{},won(x.amount)))),
-    h('div',{className:'total'},h('dt',{},'합계'),h('dd',{},won(total)))):null;
-  const receipts=e.rounds.filter(r=>r.receipt).map(r=>h('button',{className:'btn',onclick:()=>need(async()=>{const d=await call('GET',`rounds/${r.id}/receipt`);popup(true,h('img',{src:d.img,alt:'영수증',className:'receipt'}))})},'영수증 보기'));
-  const payers=[...new Set(e.expenses.map(x=>x.payer))];
-  const accounts=!payers.length?null:me?payers.map(p=>accountBox(e,p,(e.transfers.find(t=>t.src===nick&&t.dst===p)||{}).amount)):h('button',{className:'acct',onclick:()=>need(reload)},h('span',{},h('small',{},payers.join(', ')),'계좌'),h('em',{},'QR · 복사 ›'));
-  const billed=people.filter(n=>bill(n));
-  const sum=billed.length?h('div',{className:'sum'},billed.map((n,i)=>{
-    const b=bill(n), mine=b.owe.filter(t=>t.src===nick||t.dst===nick), paid=e.payments.filter(p=>p.src===n&&(p.src===nick||p.dst===nick));
-    return h('div',{className:b.items.length>1?'l':''},
-      h('span',{},`${i+1}. ${n}`,h('small',{},b.items.length>1?b.items.map(x=>`${x.label} ${won(share(x))}`).join(' + '):b.items[0].label,
-        mine.map(t=>h('button',{className:'link',onclick:()=>act('POST',`events/${e.id}/pay`,t)},t.src===nick?'보냈어요':'받았어요')),
-        paid.map(p=>h('button',{className:'link',onclick:()=>confirm(n+' 완료를 취소할까요?')&&act('DELETE','pay/'+p.id)},'완료 취소')))),
-      copyBtn(b))})):null;
-
-  const expenseForm=()=>{
-    const members=h('div',{className:'chips'});
-    const fill=rid=>{const going=e.rounds.find(r=>r.id===rid).rsvp.filter(p=>p.status==='yes').map(p=>p.nick);
-      members.replaceChildren(...people.map(n=>h('label',{},h('input',{type:'checkbox',name:'m',value:n,checked:going.includes(n)}),n)))};
-    fill(e.rounds[0].id);
-    return h('form',{onsubmit:onsubmit(async f=>{eventView(await call('POST',`events/${e.id}/expense`,{round:f.get('round'),label:f.get('label'),amount:f.get('amount'),payer:f.get('payer'),members:f.getAll('m')}))})},
-      h('div',{className:'in'},
-        h('label',{},'차수',h('select',{name:'round',onchange:ev=>fill(Number(ev.target.value))},e.rounds.map(r=>h('option',{value:r.id},[r.no+'차',r.place].filter(Boolean).join(' · '))))),
-        field('label','항목',{required:true,maxLength:40}),
-        field('amount','금액',{required:true,inputMode:'numeric',pattern:'[0-9,]+'}),
-        h('label',{},'결제한 사람',h('select',{name:'payer'},people.map(n=>h('option',{value:n,selected:n===nick},n))))),
-      members,
-      h('button',{type:'submit',className:'btn sub'},'지출 추가'));
-  };
-  const adding=!people.length?null:h('button',{className:'btn sub',onclick:ev=>need(async()=>{
-    if(me.nick!==nick){await reload();return}
-    ev.target.replaceWith(expenseForm())})},'지출 추가');
 
   put(topbar(true),
     h('h1',{},e.title),
@@ -326,8 +334,7 @@ function eventView(e){
       e.at?h('a',{href:`${BASE}api/events/${e.id}/ics`},'아이폰 캘린더'):null,
       boss?[h('button',{onclick:()=>formView(e)},'번개 수정'),h('button',{onclick:async()=>{if(confirm('이 번개를 삭제할까요?')){await call('DELETE','events/'+e.id);location.hash='#/'}}},'번개 삭제')]:null),
     e.memo?h('p',{className:'note'},e.memo):null,
-    e.rounds.map(roundBox),
-    calc, receipts, accounts, sum, adding);
+    e.rounds.map(roundBox));
 }
 async function route(){
   const n=++seq;
