@@ -1,0 +1,213 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>번개</title>
+<meta property="og:title" content="번개">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--warm:#f6f5f4;--ink:rgba(0,0,0,.92);--ink2:#37352f;--muted:#787774;--faint:#a39e98;--line:rgba(0,0,0,.09);--accent:#0075de;
+--t-red-bg:#ffe2dd;--t-red:#5d1715;--t-yel-bg:#fdecc8;--t-yel:#402c1b;--t-grn-bg:#dbeddb;--t-grn:#1c3829;--t-blu-bg:#d3e5ef;--t-blu:#183347;
+--font:"Inter",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:32px 16px 72px;display:flex;flex-direction:column;gap:24px}
+h1{margin:0;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{margin:0 0 -16px;font-size:15px}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:13.5px}
+.top button{border:0;padding:0;color:var(--muted)}
+.meta{margin:-16px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.list{border-top:1px solid var(--line)}
+.list>*{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.list span{min-width:0;overflow-wrap:anywhere}.list small{display:block;color:var(--muted);font-size:13px}
+.tag{flex:none;font-size:13px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--warm);white-space:nowrap}
+.yes{background:var(--t-grn-bg);color:var(--t-grn)}.maybe{background:var(--t-yel-bg);color:var(--t-yel)}.no{background:var(--t-red-bg);color:var(--t-red)}
+.small{flex:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+.small:hover{background:var(--warm)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{border:1px solid var(--line);border-radius:8px;padding:12px 4px;font-weight:600}
+.seg button[aria-pressed=true]{border-color:transparent}
+.seg button[aria-pressed=true].yes{background:var(--t-grn-bg)}.seg button[aria-pressed=true].maybe{background:var(--t-yel-bg)}.seg button[aria-pressed=true].no{background:var(--t-red-bg)}
+.seg button:not([aria-pressed=true]){background:var(--bg);color:var(--ink)}
+.who{display:flex;flex-wrap:wrap;gap:4px}
+.btn{display:block;width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;text-align:center}
+.btn.sub{background:#f1f1ef;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:-16px}
+form{display:flex;flex-direction:column;gap:12px}
+.in{border-top:1px solid var(--line)}
+.in label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.in input,.in select,.in textarea{flex:1;min-width:0;border:0;padding:0;background:none;text-align:right;font-weight:600;font-size:16px}
+.in textarea{resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13.5px}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border:2px solid var(--accent);border-radius:10px;box-shadow:0 3px 0 var(--accent);font-weight:600;overflow-wrap:anywhere}
+.acct:active{transform:translateY(3px);box-shadow:none}
+.acct em{font-style:normal;font-size:13px;white-space:nowrap;padding:5px 9px;border-radius:6px;background:var(--accent);color:#fff}
+.tr{display:block!important}.tr>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(320px,calc(100vw - 48px))}
+dialog::backdrop{background:rgba(15,15,15,.6)}
+dialog>.btn{margin-top:8px}dialog h2{margin:0 0 8px}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px 12px;margin-top:-8px}
+.group{display:grid;gap:6px;min-width:0}
+.row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.seat{min-height:44px;padding:4px 2px;border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:600;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;color:var(--faint)}
+.seat.l{background:var(--t-grn-bg);color:var(--t-grn);border-color:transparent}
+.seat.me{background:var(--t-blu-bg);color:var(--t-blu);border-color:transparent}
+.table{display:flex;align-items:center;justify-content:center;background:var(--warm);border-radius:8px;padding:12px 4px;font-size:13px;font-weight:500;color:var(--muted)}
+button.tag{border:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px)}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="app"></main><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script>
+const app=document.getElementById('app');
+const BASE=location.hostname==='binxter.kr'?'https://bridgefield.binxter.kr/bungae/':'';
+const store={get:()=>{try{return localStorage.getItem('bungae')}catch{return this.t}},set:v=>{this.t=v;try{v?localStorage.setItem('bungae',v):localStorage.removeItem('bungae')}catch{}}};
+let token=store.get(), me=null, seq=0;
+const clean=k=>k.flat(Infinity).filter(x=>x!==null&&x!==undefined&&x!==false);
+const put=(...k)=>app.replaceChildren(...clean(k));
+function h(tag,props,...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(k.startsWith('on'))el.addEventListener(k.slice(2),v);
+    else if(v!==false&&v!=null){ if(k in el&&k!=='list')el[k]=v; else el.setAttribute(k,v) }
+  }
+  el.append(...clean(kids));
+  return el;
+}
+let timer;
+function toast(t){if(!t)return;const e=document.getElementById('toast'),d=document.getElementById('dlg');(d.open?d:document.body).append(e);e.textContent=t;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,2200)}
+async function call(method,path,body){
+  const r=await fetch(BASE+'api/'+path,{method,headers:{'Content-Type':'application/json',...(token?{'X-Token':token}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({error:'연결에 실패했습니다'}));
+  if(!r.ok){ if(r.status===401){token=null;me=null;store.set(null);route()} toast(d.error||'오류'); throw new Error(d.error) }
+  return d;
+}
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const when=at=>{const d=new Date(at);return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const label={yes:'참석',maybe:'미정',no:'불참'};
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
+const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
+const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(ev.target))}catch{}finally{b.disabled=false}};
+const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 목록'):h('span',{}),h('span',{},me?me.nick:''));
+const dlg=document.getElementById('dlg');
+// 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
+function need(then){
+  if(token&&me)return then();
+  const show=(...kids)=>{dlg.replaceChildren(...kids,h('button',{type:'button',className:'btn sub',onclick:()=>dlg.close()},'닫기'));if(!dlg.open)dlg.showModal()};
+  const ask=()=>show(h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('nick').trim();if(nick)password(nick,(await call('POST','check',{nick})).exists)})},
+    h('div',{className:'in'},field('nick','카톡방 닉네임',{required:true,maxLength:20,autocomplete:'username'})),
+    h('button',{type:'submit',className:'btn'},'다음')));
+  const password=(nick,exists)=>{
+    const pin=(name,title)=>field(name,title,{required:true,type:'password',inputMode:'numeric',pattern:'[0-9]{4,8}',maxLength:8,autocomplete:exists?'current-password':'new-password'});
+    show(h('h2',{},nick),h('form',{onsubmit:onsubmit(async f=>{
+        if(!exists&&f.get('pin')!==f.get('pin2'))return toast('비밀번호가 서로 다릅니다');
+        const d=await call('POST','login',{nick,pin:f.get('pin')});token=d.token;store.set(token);me=await call('GET','me');dlg.close();await then()})},
+      h('div',{className:'in'},pin('pin',exists?'비밀번호':'새 비밀번호 4~8자리'),exists?null:pin('pin2','한 번 더')),
+      h('button',{type:'submit',className:'btn'},exists?'확인':'비밀번호 설정')));
+  };
+  ask();
+}
+async function listView(n){
+  const events=await call('GET','events'),my=me;
+  if(n!==seq)return;
+  put(topbar(false),h('h1',{},'번개'),
+    h('button',{className:'btn',onclick:()=>need(()=>{location.hash='#/new'})},'번개 만들기'),
+    h('div',{className:'list'},events.map(e=>h('a',{href:'#/e/'+e.id},
+      h('span',{},e.title,h('small',{},[when(e.at),e.place,`참석 ${e.yes}`].filter(Boolean).join(' · '))),
+      h('span',{className:'tag '+(e.mine||'')},label[e.mine]||'응답 전')))),
+    me&&h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
+      h('div',{className:'in'},field('account','내 계좌',{value:my?my.account:'',maxLength:60,placeholder:'은행 계좌번호 예금주'})),
+      h('button',{type:'submit',className:'btn sub'},'계좌 저장')),
+    me&&me.admin?h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('who').trim();if(nick&&confirm(nick+' 비밀번호를 초기화할까요?')){await call('POST','reset',{nick});toast('초기화했습니다')}})},
+      h('div',{className:'in'},field('who','비밀번호 초기화',{maxLength:20,placeholder:'닉네임'})),
+      h('button',{type:'submit',className:'btn sub'},'초기화')):null);
+}
+function formView(e){
+  put(topbar(true),h('h1',{},e?'번개 수정':'번개 만들기'),h('form',{onsubmit:onsubmit(async f=>{
+      const d=await call(e?'PUT':'POST',e?'events/'+e.id:'events',Object.fromEntries(f));
+      if(e)eventView(d);else location.hash='#/e/'+d.id})},
+    h('div',{className:'in'},
+      field('title','이름',{required:true,maxLength:60,value:e?e.title:''}),
+      field('at','일시',{required:true,type:'datetime-local',value:e?e.at:''}),
+      field('place','장소',{maxLength:80,value:e?e.place:''}),
+      field('memo','메모',{maxLength:500,rows:3,value:e?e.memo:''},'textarea'),
+      field('tables','테이블 수',{type:'number',min:0,max:10,value:e?e.tables:0}),
+      field('side','테이블 한쪽 자리',{type:'number',min:1,max:6,value:e?e.side:3})),
+    h('button',{type:'submit',className:'btn'},e?'저장':'만들기')));
+}
+function seatMap(e,nick,take){
+  if(!e.tables)return null;
+  const row=(start)=>h('div',{className:'row',style:'--n:'+e.side},Array.from({length:e.side},(_,i)=>{
+    const no=start+i,who=e.seats[no];
+    return h('button',{className:'seat'+(who?(who===nick?' me':' l'):''),'aria-label':who?who:'빈 자리 '+(no+1),onclick:()=>take(no,who)},who||'+')}));
+  return [h('h2',{},'자리'),h('div',{className:'tables'},Array.from({length:e.tables},(_,t)=>{
+    const s=t*e.side*2;
+    return h('div',{className:'group'},row(s),h('div',{className:'table'},(t+1)+'번'),row(s+e.side))}))];
+}
+function gcal(e){
+  const p=n=>String(n).padStart(2,'0'), f=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const s=new Date(e.at);
+  return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.title,dates:f(s)+'/'+f(new Date(+s+72e5)),ctz:'Asia/Seoul',location:e.place,details:[e.memo,location.href].filter(Boolean).join('\n')});
+}
+function eventView(e){
+  const nick=me&&me.nick, mine=(e.rsvp.find(r=>r.nick===nick)||{}).status;
+  const people=e.rsvp.map(r=>r.nick), going=e.rsvp.filter(r=>r.status==='yes').map(r=>r.nick);
+  const act=async(m,p,b)=>{try{eventView(await call(m,p,b))}catch{ try{eventView(await call('GET','events/'+e.id))}catch{} }};
+  const boss=!!me&&(me.admin||e.owner===nick);
+  const take=(no,who)=>need(async()=>{
+    if(who&&who!==me.nick&&!(me.admin&&confirm(who+' 자리를 비울까요?')))return toast(me.admin?'':'이미 찬 자리입니다');
+    await act('POST',`events/${e.id}/seat`,{no})});
+  const total=e.expenses.reduce((a,x)=>a+x.amount,0);
+  put(topbar(true),h('h1',{},e.title),
+    h('p',{className:'meta'},[when(e.at),e.place,e.memo,'만든 사람 '+e.owner].filter(Boolean).join('\n')),
+    h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{className:s,'aria-pressed':String(mine===s),onclick:()=>need(async()=>{const cur=await call('GET','events/'+e.id);const now=(cur.rsvp.find(r=>r.nick===me.nick)||{}).status;
+      await act('POST',`events/${e.id}/rsvp`,{status:nick&&now===s?null:s})})},label[s]))),
+    ['yes','maybe','no'].map(s=>{const l=e.rsvp.filter(r=>r.status===s);return l.length?[h('h2',{},`${label[s]} ${l.length}`),h('div',{className:'who'},l.map(r=>me&&me.admin&&r.nick!==nick
+      ?h('button',{className:'tag '+s,onclick:()=>confirm(r.nick+' 님을 명단에서 뺄까요?')&&act('POST',`events/${e.id}/rsvp`,{nick:r.nick,status:null})},r.nick+' ✕')
+      :h('span',{className:'tag '+s},r.nick)))]:null}),
+    seatMap(e,nick,take),
+    h('a',{className:'btn',href:gcal(e),target:'_blank',rel:'noopener'},'구글 캘린더에 추가'),
+    h('div',{className:'two'},
+      h('a',{className:'btn sub',href:`${BASE}api/events/${e.id}/ics`},'아이폰 캘린더'),
+      h('button',{className:'btn sub',onclick:()=>copy(location.href,'링크를 복사했습니다')},'링크 복사')),
+    h('h2',{},total?`정산 ${won(total)}`:'정산'),
+    e.expenses.length?h('div',{className:'list'},e.expenses.map(x=>h('div',{},
+      h('span',{},`${x.label} ${won(x.amount)}`,h('small',{},`${x.payer} 결제 · ${x.members.join(', ')}`)),
+      (x.author===nick||boss)?h('button',{className:'small',onclick:()=>confirm(x.label+' 삭제할까요?')&&act('DELETE','expense/'+x.id)},'삭제'):null))):null,
+    (e.transfers.length||e.payments.length)?h('div',{className:'list'},
+      e.transfers.map(t=>h('div',{className:'tr'},
+        h('div',{},h('span',{},`${t.src} → ${t.dst}`,h('small',{},won(t.amount))),
+          (t.src===nick||t.dst===nick)?h('button',{className:'small',onclick:()=>act('POST',`events/${e.id}/pay`,t)},t.src===nick?'보냈어요':'받았어요'):null),
+        (t.src===nick&&e.accounts[t.dst])?h('button',{className:'acct',onclick:()=>copy(e.accounts[t.dst],'계좌를 복사했습니다')},h('span',{},e.accounts[t.dst]),h('em',{},'복사')):null)),
+      e.payments.map(p=>h('div',{},h('span',{},`${p.src} → ${p.dst}`,h('small',{},won(p.amount))),
+        h('span',{className:'tag yes'},'완료'),
+        (p.src===nick||p.dst===nick)?h('button',{className:'small',onclick:()=>act('DELETE','pay/'+p.id)},'취소'):null))):null,
+    !me&&people.length?h('button',{className:'btn sub',onclick:()=>need(async()=>eventView(await call('GET','events/'+e.id)))},'지출 추가'):null,
+    me&&people.length?h('form',{onsubmit:onsubmit(async f=>{eventView(await call('POST',`events/${e.id}/expense`,{label:f.get('label'),amount:f.get('amount'),payer:f.get('payer'),members:f.getAll('m')}))})},
+      h('div',{className:'in'},
+        field('label','항목',{required:true,maxLength:40}),
+        field('amount','금액',{required:true,inputMode:'numeric',pattern:'[0-9,]+'}),
+        h('label',{},'결제한 사람',h('select',{name:'payer'},people.map(n=>h('option',{value:n,selected:n===nick},n))))),
+      h('div',{className:'chips'},people.map(n=>h('label',{},h('input',{type:'checkbox',name:'m',value:n,checked:going.includes(n)}),n))),
+      h('button',{type:'submit',className:'btn sub'},'지출 추가')):null,
+    boss?h('button',{className:'small',onclick:()=>formView(e)},'번개 수정'):null,
+    boss?h('button',{className:'small',onclick:async()=>{if(confirm('이 번개를 삭제할까요?')){await call('DELETE','events/'+e.id);location.hash='#/'}}},'번개 삭제'):null);
+}
+async function route(){
+  const n=++seq;
+  if(dlg.open)dlg.close();
+  try{
+    if(token&&!me){try{me=await call('GET','me')}catch{if(token)throw 0;return}}
+    const m=location.hash.match(/^#\/e\/(\d+)/);
+    if(m){const e=await call('GET','events/'+m[1]);if(n===seq)eventView(e)}
+    else if(location.hash==='#/new'&&me)formView();
+    else await listView(n);
+  }catch{ if(location.hash.startsWith('#/e/'))location.hash='#/' }
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+route();
+</script></body></html>
