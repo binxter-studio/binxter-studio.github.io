@@ -9,8 +9,8 @@
 --t-red-bg:#ffe2dd;--t-red:#5d1715;--t-yel-bg:#fdecc8;--t-yel:#402c1b;--t-grn-bg:#dbeddb;--t-grn:#1c3829;
 --font:"Inter",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:#eeece8;color:var(--ink);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-main{max-width:584px;margin:0 auto;padding:20px 12px 72px;display:flex;flex-direction:column;gap:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:32px 16px 72px;display:flex;flex-direction:column;gap:24px}
 [hidden]{display:none!important}
 h1{margin:0;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
 h2{margin:0;font-size:15px;font-weight:600}
@@ -28,14 +28,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink2);outline-offse
 .section{display:flex;flex-direction:column;gap:12px}
 .section>.meta{margin-top:-8px}
 
-.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px 12px}
-.group{display:grid;gap:6px;align-content:start;min-width:0}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.group{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:6px;min-width:0}
 .row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
 .seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px 6px;border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.4;text-align:center;word-break:keep-all;overflow-wrap:anywhere;min-width:0;min-height:56px}
 .seat i{font-style:normal;font-size:11px;color:var(--faint)}
 .seat.l{background:var(--t-grn-bg);color:var(--t-grn);border-color:transparent}.seat.l i{color:inherit}
 .seat.me{background:var(--t-yel-bg);color:var(--t-yel);border-color:transparent}
 .seat .who{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+.seat [data-copy] em{font-size:10.5px}
 .seat.empty{color:var(--faint)}
 .table{display:flex;align-items:center;justify-content:center;background:var(--warm);border-radius:8px;padding:14px 4px;font-size:13px;font-weight:500;color:var(--muted)}
 [data-copy]{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:6px;box-shadow:0 2px 0 color-mix(in srgb,currentColor 12%,transparent);font-weight:600;white-space:nowrap}
@@ -82,8 +83,6 @@ form{display:flex;flex-direction:column;gap:12px}
 .in input,.in select,.in textarea{width:100%;border:0;padding:2px 0;background:none;color:var(--ink);font:600 16px var(--font);outline:0;resize:vertical}
 .in label:focus-within{border-bottom-color:var(--ink2)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.round{display:flex;flex-direction:column;gap:4px}
-.round .head b{font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
 .chips input{accent-color:var(--ink2)}
@@ -99,18 +98,12 @@ dialog p{margin:14px 0;color:var(--muted)}dialog p b{display:block;font-size:22p
 dialog.wide{width:min(480px,calc(100vw - 32px));padding:12px}
 dialog .receipt{display:block;max-width:100%;max-height:calc(100dvh - 170px);margin:0 auto;border-radius:6px}
 html:has(dialog[open]){overflow:hidden}
-.card{flex:none;background:var(--bg);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,15,15,.08)}
-.cardtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;font-size:15px;font-weight:700}
-.body{display:flex;flex-direction:column;gap:14px;padding:14px}
-.body>.meta,.body>.note{margin:0}
-.body>.sum:first-child,.body>.calc:first-child,.body.in,.body>.in:first-child{border-top:0}
-.body>.sum{margin:-4px 0}
-.att>.cardtop{background:var(--accent);color:var(--on)}
-.pay>.cardtop{background:#2f6fb2;color:#fff}
-.old>.cardtop{background:#e3e2e0;color:#32302c}
-.att{margin-top:12px}
-.pay .calc .total{background:#e7f0f8;border-radius:6px;padding:8px}
-.body.in{padding:6px 14px}
+.round{display:flex;flex-direction:column;gap:16px;border-top:8px solid var(--warm);margin:0 -16px;padding:20px 16px 0}
+.chip{display:inline-block;padding:2px 8px;margin-right:8px;border-radius:4px;font-size:13px;font-weight:700;vertical-align:1px}
+.chip.att{background:var(--t-yel-bg);color:var(--t-yel)}.chip.pay{background:#d3e5ef;color:#183347}
+.paytitle{padding-top:8px}
+.seat.me.l{background:var(--t-grn-bg);color:var(--t-grn)}
+.round>.meta{margin-top:-8px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -142,7 +135,6 @@ async function call(method,path,body){
   return d;
 }
 const won=n=>n.toLocaleString('ko-KR')+'원';
-const box=(kind,title,...kids)=>h('div',{className:'card '+kind},h('div',{className:'cardtop'},title),h('div',{className:'body'},kids));
 const label={yes:'참석',maybe:'미정',no:'불참'};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
 const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
@@ -175,23 +167,23 @@ async function listView(n){
     h('span',{},e.title,h('small',{},[shortDate(e.at),e.time,e.place].filter(Boolean).join(' · '))),
     h('span',{style:'flex:none;text-align:right'},`${e.yes}명`,e.mine?h('small',{},label[e.mine]):null)))):null;
   put(topbar(false),
-    h('h1',{},'번개'),
+    h('div',{className:'head'},h('h1',{},'번개')),
     h('button',{className:'btn',onclick:()=>need(()=>{location.hash='#/new'})},'번개 만들기'),
-    undated.length+upcoming.length?box('att','예정된 번개',rows([...undated,...upcoming])):null,
-    past.length?box('old','지난 번개',rows(past)):null,
-    me?box('pay','내 계좌',h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
+    rows([...undated,...upcoming]),
+    past.length?h('div',{className:'section'},h('h2',{},'지난 번개'),rows(past)):null,
+    me?h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
       h('div',{className:'in'},field('account','내 계좌',{value:my.account,maxLength:60,placeholder:'은행 계좌번호 예금주'})),
-      h('button',{type:'submit',className:'btn sub'},'계좌 저장'))):null,
-    me&&me.admin?box('old','관리',h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('who').trim();if(nick&&confirm(nick+' 비밀번호를 초기화할까요?')){await call('POST','reset',{nick});toast('초기화했습니다')}})},
+      h('button',{type:'submit',className:'btn sub'},'계좌 저장')):null,
+    me&&me.admin?h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('who').trim();if(nick&&confirm(nick+' 비밀번호를 초기화할까요?')){await call('POST','reset',{nick});toast('초기화했습니다')}})},
       h('div',{className:'in'},field('who','비밀번호 초기화',{maxLength:20,placeholder:'닉네임'})),
-      h('button',{type:'submit',className:'btn sub'},'초기화'))):null);
+      h('button',{type:'submit',className:'btn sub'},'초기화')):null);
 }
 function formView(e){
   const rounds=h('div',{className:'section'});
   const renumber=()=>[...rounds.children].forEach((el,i,all)=>{el.querySelector('.head b').textContent=(i+1)+'차';el.querySelector('.head button').hidden=all.length===1});
   const add=(r={})=>{if(rounds.children.length>=5)return;
-    const box=h('div',{className:'card att'},h('div',{className:'cardtop head'},h('b',{}),h('button',{type:'button',className:'link',onclick:()=>{box.remove();renumber()}},'빼기')),
-      h('div',{className:'body in'},
+    const box=h('div',{className:'section'},h('div',{className:'head'},h('b',{}),h('button',{type:'button',className:'link',onclick:()=>{box.remove();renumber()}},'빼기')),
+      h('div',{className:'in'},
         field('time','시간',{type:'time',value:r.time||''}),
         field('place','장소',{maxLength:80,value:r.place||''}),
         field('link','지도 링크',{maxLength:400,value:r.link||''}),
@@ -205,10 +197,10 @@ function formView(e){
         ...Object.fromEntries([...el.querySelectorAll('input')].map(i=>[i.name,i.value]))}))};
       const d=await call(e?'PUT':'POST',e?'events/'+e.id:'events',body);
       if(e)eventView(d);else location.hash='#/e/'+d.id})},
-    h('div',{className:'card'},h('div',{className:'body in'},
+    h('div',{className:'in'},
       field('title','이름',{required:true,maxLength:60,value:e?e.title:''}),
       field('date','날짜',{type:'date',value:e?e.at:''}),
-      field('memo','메모',{maxLength:500,rows:4,value:e?e.memo:''},'textarea'))),
+      field('memo','메모',{maxLength:500,rows:4,value:e?e.memo:''},'textarea')),
     rounds,
     h('button',{type:'button',className:'btn sub',onclick:()=>add()},'+ 차수 추가'),
     h('button',{type:'submit',className:'btn'},e?'저장':'만들기')));
@@ -291,7 +283,7 @@ function eventView(e){
             mine.map(t=>h('button',{className:'link',onclick:()=>act('POST',`events/${e.id}/pay`,t)},(t.src===nick?'보냈어요':'받았어요')+(t.amount===b.amount?'':' '+won(t.amount)))),
             paid.map(p=>h('button',{className:'link',onclick:()=>confirm(n+' 완료를 취소할까요?')&&act('DELETE','pay/'+p.id)},'완료 취소')))),
           copyBtn(b))})):null,
-      add];
+      people.length?add:null];
   };
 
   const roundBox=r=>{
@@ -308,7 +300,8 @@ function eventView(e){
       const many=b&&b.items.length>1;
       const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),p.fresh&&p.status==='yes'?h('span',{className:'tag yes'},'신규'):null,p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null];
       const tap=opt.tap||(me&&me.admin&&n!==nick?()=>confirm(n+' 님을 명단에서 뺄까요?')&&act('POST',path+'rsvp',{nick:n,status:null}):null);
-      return h('div',{className:'seat'+(n===nick?' me':many?' l':'')},tap?h('button',{className:'who',onclick:tap},kids):h('div',{className:'who'},kids));
+      return h('div',{className:'seat'+(n===nick?' me':many?' l':'')},tap?h('button',{className:'who',onclick:tap},kids):h('div',{className:'who'},kids),
+        b?copyBtn(b):null);
     };
     const grid=(list,money)=>h('div',{className:'row',style:'--n:4'},list.map((p,i)=>card(p.nick,i+1,{money})));
     let tables=null;
@@ -321,10 +314,11 @@ function eventView(e){
         return h('button',{className:'seat empty','aria-label':'빈 자리 '+(no+1),onclick:()=>take(no,who)},'+')}));
       tables=h('div',{className:'tables'},Array.from({length:r.tables},(_,t)=>{
         const s=t*r.side*2, top=row(s), bottom=row(s+r.side);
-        return h('div',{className:'group'},top,h('div',{className:'table'},'테이블 '+(t+1)),bottom)}));
+        return h('div',{className:'group'},top,h('div',{className:'table'},'테이블 '+'ABCDEFGHIJ'[t]),bottom)}));
     }
     const standing=yes.filter(p=>!r.tables||!seated.has(p.nick));
-    return [box('att',[h('span',{},[r.no+'차',r.time,r.place].filter(Boolean).join(' · ')),h('span',{style:'flex:none'},yes.length+'명')],
+    return h('div',{className:'round'},
+      h('h2',{},h('span',{className:'chip att'},r.no+'차'),[r.time,r.place].filter(Boolean).join(' · '),` (${yes.length}명)`),
       h('div',{className:'meta'},
         r.link?h('a',{href:r.link,target:'_blank',rel:'noopener'},'지도'):null,
         e.at?h('a',{href:gcal(e,r),target:'_blank',rel:'noopener'},'구글 캘린더'):null,
@@ -335,17 +329,17 @@ function eventView(e){
       my.status==='yes'?h('div',{className:'chips'},h('label',{},h('input',{type:'checkbox',checked:!!my.fresh,onchange:ev=>act('POST',path+'rsvp',{fresh:ev.target.checked})}),'신규신청')):null,
       tables,
       standing.length?grid(standing,true):null,
-      ['maybe','no'].map(s=>{const l=r.rsvp.filter(p=>p.status===s);return l.length?[h('div',{className:'label'},`${label[s]} ${l.length}`),grid(l)]:null})),
-      people.length?box('pay',r.no+'차 정산',settleBox(r)):null];
+      ['maybe','no'].map(s=>{const l=r.rsvp.filter(p=>p.status===s);return l.length?[h('div',{className:'label'},`${label[s]} ${l.length}`),grid(l)]:null}),
+      people.length?[h('h2',{className:'paytitle'},h('span',{className:'chip pay'},'정산'),r.no+'차'),settleBox(r)]:null);
   };
 
   put(topbar(true),
-    h('div',{className:'card'},h('div',{className:'body'},h('h1',{},e.title),
+    h('h1',{},e.title),
     h('div',{className:'meta'},h('span',{},shortDate(e.at)),h('span',{},'만든 사람 '+e.owner),
       h('button',{onclick:()=>copy(location.href,'링크를 복사했습니다')},'링크 복사'),
       e.at?h('a',{href:`${BASE}api/events/${e.id}/ics`},'아이폰 캘린더'):null,
       boss?[h('button',{onclick:()=>formView(e)},'번개 수정'),h('button',{onclick:async()=>{if(confirm('이 번개를 삭제할까요?')){await call('DELETE','events/'+e.id);location.hash='#/'}}},'번개 삭제')]:null),
-    e.memo?h('p',{className:'note'},e.memo):null)),
+    e.memo?h('p',{className:'note'},e.memo):null,
     e.rounds.map(roundBox));
 }
 async function route(){
