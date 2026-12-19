@@ -102,6 +102,9 @@ dialog h2{margin:0 0 16px;font-size:18px;font-weight:700;padding-right:32px}
 .cardhead{display:flex;justify-content:space-between;align-items:center}
 .roundmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted)}
 .roundmeta:empty{display:none}
+label.pill{cursor:pointer}
+.receipt{display:block;width:100%;max-height:70vh;object-fit:contain}
+.tosslink{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></head><body>
@@ -217,6 +220,18 @@ function formView(e){
     h('button',{type:'button',className:'btn sub',onclick:()=>add()},'+ 차수 추가'),
     h('button',{type:'submit',className:'btn'},e?'저장':'만들기'))));
 }
+// 사진은 긴 변 1600px JPEG로 줄여서 올린다
+async function shrink(file){
+  const img=await createImageBitmap(file), k=Math.min(1,1600/Math.max(img.width,img.height));
+  const cv=h('canvas',{width:Math.round(img.width*k),height:Math.round(img.height*k)});
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  return cv.toDataURL('image/jpeg',.8);
+}
+function popup(...kids){dlg.replaceChildren(...kids,h('button',{type:'button',className:'x','aria-label':'닫기',onclick:()=>dlg.close()},'×'));if(!dlg.open)dlg.showModal()}
+function toss(account,amount){
+  const no=(account.match(/\d[\d-]{6,}\d/)||[''])[0].replace(/-/g,''), bank=account.trim().split(/\s+/)[0];
+  return no?'supertoss://send?'+new URLSearchParams({bank,accountNo:no,amount}):null;
+}
 function seatMap(r,nick,take){
   if(!r.tables)return null;
   const row=start=>h('div',{className:'seats',style:'--n:'+r.side},Array.from({length:r.side},(_,i)=>{
@@ -258,6 +273,8 @@ function eventView(e){
       h('div',{className:'roundmeta'},
         r.link?h('a',{className:'pill',href:r.link,target:'_blank',rel:'noopener'},'지도'):null,
         e.at?h('a',{className:'pill',href:gcal(e,r),target:'_blank',rel:'noopener'},'구글 캘린더'):null,
+        r.receipt?h('button',{className:'pill',onclick:()=>need(async()=>{const d=await call('GET',path+'receipt');popup(h('h2',{},r.no+'차 영수증'),h('img',{src:d.img,alt:'영수증',className:'receipt'}))})},'영수증 보기'):null,
+        my.status||boss?h('label',{className:'pill'},r.receipt?'영수증 바꾸기':'영수증 올리기',h('input',{type:'file',accept:'image/*',hidden:true,onchange:async ev=>{const f=ev.target.files[0];if(!f)return;try{await call('POST',path+'receipt',{img:await shrink(f)});await reload();toast('올렸습니다')}catch{toast('올리지 못했습니다')}}})):null,
         r.booker?h('span',{},'예약자 '+r.booker):null),
       h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{'aria-pressed':String(my.status===s),onclick:()=>vote(s)},label[s]))),
       my.status==='yes'?h('div',{className:'chips'},h('label',{},h('input',{type:'checkbox',checked:!!my.fresh,onchange:ev=>act('POST',path+'rsvp',{fresh:ev.target.checked})}),'신규신청')):null,
@@ -286,7 +303,8 @@ function eventView(e){
       e.transfers.map(t=>h('div',{className:'tr'},
         h('div',{},h('span',{},`${t.src} → ${t.dst}`,h('small',{},won(t.amount))),
           (t.src===nick||t.dst===nick)?h('button',{className:'small',onclick:()=>act('POST',`events/${e.id}/pay`,t)},t.src===nick?'보냈어요':'받았어요'):null),
-        (t.src===nick&&e.accounts[t.dst])?h('button',{className:'acct',onclick:()=>copy(e.accounts[t.dst],'계좌를 복사했습니다')},h('span',{},e.accounts[t.dst]),h('em',{},'복사')):null)),
+        (t.src===nick&&e.accounts[t.dst])?h('button',{className:'acct',onclick:()=>copy(e.accounts[t.dst],'계좌를 복사했습니다')},h('span',{},e.accounts[t.dst]),h('em',{},'복사')):null,
+        (t.src===nick&&e.accounts[t.dst]&&toss(e.accounts[t.dst],t.amount))?h('a',{className:'btn sub tosslink',href:toss(e.accounts[t.dst],t.amount)},'토스로 보내기'):null)),
       e.payments.map(p=>h('div',{},h('span',{},`${p.src} → ${p.dst}`,h('small',{},won(p.amount))),
         h('span',{className:'tag yes'},'완료'),
         (p.src===nick||p.dst===nick)?h('button',{className:'small',onclick:()=>act('DELETE','pay/'+p.id)},'취소'):null)))):null,
