@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ink2);outline-offset:2px}
 
-.top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:-12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:-12px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .meta{display:flex;flex-wrap:wrap;gap:0 12px;margin:-18px 0 0;font-size:13.5px;color:var(--muted)}
 .meta:empty{display:none}
@@ -117,6 +117,7 @@ dialog .btn{margin-top:8px}
 .eye{flex:none;width:32px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .eye[aria-pressed=true]{color:var(--ink)}.eye[aria-pressed=true] .slash{display:none}
 .by{display:block}
+.login{padding:7px 16px;border-radius:8px;background:var(--accent);color:var(--on);font-size:14px;font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -152,13 +153,13 @@ const label={yes:'참석',maybe:'미정',no:'불참'};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
 const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
 const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(ev.target))}catch{}finally{b.disabled=false}};
-const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{},me.nick):h('button',{className:'link',onclick:()=>need(route)},'본인 확인'));
+const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{},me.nick):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
 const dlg=document.getElementById('dlg');
 // 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
 function need(then,invite){
   if(token&&me&&!invite)return then();
   const show=(...kids)=>popup(false,...kids);
-  const ask=()=>show(h('h2',{},'본인 확인'),h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('nick').trim();if(nick)password(nick,(await call('POST','check',{nick})).exists)})},
+  const ask=()=>show(h('h2',{},'로그인'),h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('nick').trim();if(nick)password(nick,(await call('POST','check',{nick})).exists)})},
     h('div',{className:'in'},field('nick','카톡방 닉네임',{required:true,maxLength:20,autocomplete:'username'})),
     h('button',{type:'submit',className:'btn'},'다음')));
   const password=(nick,exists,code)=>{
