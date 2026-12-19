@@ -120,6 +120,8 @@ dialog .btn{margin-top:8px}
 .login{padding:7px 16px;border-radius:8px;background:var(--accent);color:var(--on);font-size:14px;font-weight:600}
 .mine{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink)}
 .logout{padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.hint{margin:0;font-size:13.5px;font-weight:600}
+.hint:empty{display:none}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -299,13 +301,24 @@ function eventView(e){
 
   const expenseForm=r=>{
     const going=r.rsvp.filter(p=>p.status==='yes').map(p=>p.nick);
-    return h('form',{onsubmit:onsubmit(async f=>{eventView(await call('POST',`events/${e.id}/expense`,{round:r.id,label:f.get('label'),amount:f.get('amount'),payer:f.get('payer'),members:f.getAll('m')}))})},
+    let each=false;
+    const picked=()=>[...form.querySelectorAll('input[name=m]:checked')].map(i=>i.value);
+    const number=()=>Number(form.elements.amount.value.replace(/,/g,''))||0;
+    const hint=h('p',{className:'hint'});
+    const update=()=>{const n=picked().length,v=number();hint.textContent=v&&n?(each?`${n}명, 합계 ${won(v*n)}`:`${n}명, 1인 ${won(Math.ceil(v/n/10)*10)}`):''};
+    const modes=['총액 나누기','1인당'].map((t,i)=>h('button',{type:'button','aria-pressed':String(i===0),onclick:()=>{each=i===1;modes.forEach((m,j)=>m.setAttribute('aria-pressed',String(j===i)));amount.firstChild.textContent=each?'1인당 금액':'총액';update()}},t));
+    const amount=field('amount','총액',{required:true,inputMode:'numeric',pattern:'[0-9,]+'});
+    const form=h('form',{oninput:update,onsubmit:onsubmit(async f=>{const members=f.getAll('m'), v=number();
+        eventView(await call('POST',`events/${e.id}/expense`,{round:r.id,label:f.get('label'),amount:String(each?v*members.length:v),payer:f.get('payer'),members}))})},
+      h('div',{className:'rsvp'},h('span',{},'금액 방식'),h('div',{className:'seg'},modes)),
       h('div',{className:'in'},
         field('label','항목',{required:true,maxLength:40}),
-        field('amount','금액',{required:true,inputMode:'numeric',pattern:'[0-9,]+'}),
+        amount,
         h('label',{},'결제한 사람',h('select',{name:'payer'},people.map(n=>h('option',{value:n,selected:n===nick},n))))),
       h('div',{className:'chips'},people.map(n=>h('label',{},h('input',{type:'checkbox',name:'m',value:n,checked:going.includes(n)}),n))),
+      hint,
       h('button',{type:'submit',className:'btn sub'},'지출 추가'));
+    return form;
   };
   const editAccount=()=>popup(false,h('h2',{},'내 계좌'),h('form',{onsubmit:onsubmit(async f=>{const account=f.get('account');await call('POST','account',{account});me.account=account;dlg.close();await reload()})},
     h('div',{className:'in'},field('account','은행 계좌번호 예금주',{value:me.account,maxLength:60})),
