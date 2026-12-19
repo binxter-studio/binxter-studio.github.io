@@ -392,6 +392,8 @@ async function route(){
   if(dlg.open)dlg.close();
   try{
     if(token&&!me){try{me=await call('GET','me')}catch{if(token)throw 0;return}}
+    const inv=location.hash.match(/^#\/invite\/([\w-]+)/);
+    if(inv){const d=await call('POST','invite',{code:inv[1]});token=d.token;store.set(token);me=null;location.replace('#/');return}
     const m=location.hash.match(/^#\/e\/(\d+)/);
     if(m){const e=await call('GET','events/'+m[1]);if(n===seq)eventView(e)}
     else if(location.hash==='#/new'&&me&&me.admin)formView();
