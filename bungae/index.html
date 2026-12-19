@@ -4,26 +4,26 @@
 <title>번개</title>
 <meta property="og:title" content="번개">
 <style>
-:root{--ink:#191e28;--sub:#4e5968;--muted:#6b7684;--faint:#9aa3ae;--g50:#f9fafb;--g100:#f2f4f6;--line:#e5e8eb;--line2:#d1d6db;--p:#329451;--pd:#007025;--p50:#f0faf2;--p100:#e1f9e7;color-scheme:light}
+:root{--ink:#191e28;--sub:#4e5968;--muted:#6b7684;--faint:#9aa3ae;--g50:#f9fafb;--g100:#f2f4f6;--line:#e5e8eb;--line2:#d1d6db;--p:#ffd21e;--ph:#f5c400;--pd:#6b4e00;--p50:#fff8d6;--p100:#ffefad;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 main{max-width:600px;margin:0 auto;padding:12px 20px 80px}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
-:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 h1{margin:0;font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
 h2{margin:0;font-size:15px;font-weight:600}
 [hidden]{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px;margin-bottom:28px;font-size:14px;color:var(--muted)}
 .logo{display:flex;align-items:center;gap:4px;font-weight:500}
-.logo svg{width:16px;height:16px;color:var(--p)}
+.logo svg{width:16px;height:16px;color:var(--ph)}
 .pill,.small{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap;flex:none}
 .pill:hover,.small:hover{background:var(--g100)}
 .headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-.headrow .pill{background:var(--p);border-color:var(--p);color:#fff}
-.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;height:40px;padding:0 16px;border-radius:8px;background:var(--p);border:1px solid var(--p);color:#fff;font-weight:600;font-size:14px}
-.btn:hover{background:var(--pd)}
+.headrow .pill{background:var(--p);border-color:var(--p);color:var(--ink)}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;height:40px;padding:0 16px;border-radius:8px;background:var(--p);border:1px solid var(--p);color:var(--ink);font-weight:600;font-size:14px}
+.btn:hover,.headrow .pill:hover{background:var(--ph)}
 .btn.sub{background:#fff;border-color:var(--line);color:var(--sub)}
 .btn.sub:hover{background:var(--g100)}
 .card{border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -45,7 +45,7 @@ h2{margin:0;font-size:15px;font-weight:600}
 .line{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:13px;min-width:0}
 .line svg{width:14px;height:14px;flex:none}
 .tag{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:1px 8px;border-radius:4px;background:var(--g100);color:var(--sub);white-space:nowrap}
-.yes{background:var(--p100);color:var(--pd)}.maybe{background:#fdf0d5;color:#8a5a00}.no{background:#fde8e8;color:#b42318}
+.yes{background:var(--p100);color:var(--pd)}.maybe{background:var(--g100);color:var(--sub)}.no{background:#fde8e8;color:#b42318}
 
 .detail{display:flex;flex-direction:column;gap:28px}
 .main{display:flex;flex-direction:column;gap:28px;min-width:0}
@@ -59,7 +59,7 @@ h2{margin:0;font-size:15px;font-weight:600}
 .memo{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seg button{height:40px;border:1px solid var(--line);border-radius:8px;font-weight:600;font-size:14px;color:var(--sub)}
-.seg button[aria-pressed=true]{background:var(--p50);border-color:var(--p);color:var(--pd)}
+.seg button[aria-pressed=true]{background:var(--p50);border-color:var(--ph);color:var(--pd)}
 .group-people{display:flex;flex-direction:column;gap:6px}
 .group-people>small{color:var(--muted);font-size:13px}
 .who{display:flex;flex-wrap:wrap;gap:6px}
@@ -74,7 +74,7 @@ h2{margin:0;font-size:15px;font-weight:600}
 .chair{display:flex;align-items:center;justify-content:center;min-height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.3;color:var(--faint);word-break:keep-all;overflow-wrap:anywhere}
 .seat:hover .chair{background:var(--g100)}
 .seat.l .chair{background:var(--g100);color:var(--ink);font-weight:600;border-color:var(--g100)}
-.seat.me .chair{background:var(--p50);border-color:var(--p);color:var(--pd);font-weight:600}
+.seat.me .chair{background:var(--p50);border-color:var(--ph);color:var(--pd);font-weight:600}
 .table{display:flex;align-items:center;justify-content:center;height:32px;border-radius:8px;background:var(--g50);font-size:12px;color:var(--muted)}
 
 .list>*{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -89,10 +89,10 @@ form{display:flex;flex-direction:column;gap:12px}
 .in label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--sub)}
 .in input,.in select,.in textarea{width:100%;height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink);font-size:16px;font-weight:400;outline:0}
 .in textarea{height:auto;padding:8px 12px;resize:vertical}
-.in input:focus,.in select:focus,.in textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--p100)}
+.in input:focus,.in select:focus,.in textarea:focus{border-color:var(--ph);box-shadow:0 0 0 3px var(--p100)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
-.chips input{accent-color:var(--p)}
+.chips input{accent-color:var(--ph)}
 .narrow{display:flex;flex-direction:column;gap:16px}
 dialog{position:fixed;border:0;border-radius:16px;background:#fff;color:var(--ink);padding:24px;width:min(340px,calc(100vw - 32px));box-shadow:0 12px 40px #191e2833}
 dialog::backdrop{background:#191e2866}
@@ -166,18 +166,18 @@ async function listView(n){
   const events=await call('GET','events'),my=me;
   if(n!==seq)return;
   const now=new Date(), today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  const upcoming=events.filter(e=>e.at.slice(0,10)>=today).reverse(), past=events.filter(e=>e.at.slice(0,10)<today);
+  const undated=events.filter(e=>!e.at), upcoming=events.filter(e=>e.at&&e.at.slice(0,10)>=today).reverse(), past=events.filter(e=>e.at&&e.at.slice(0,10)<today);
   const days=list=>{const m=new Map();for(const e of list){const k=e.at.slice(0,10);if(!m.has(k))m.set(k,[]);m.get(k).push(e)}
     return [...m].map(([k,l])=>{const d=new Date(k+'T00:00');return h('div',{className:'day'},
-      h('div',{className:'daylabel'},`${d.getMonth()+1}월 ${d.getDate()}일`,h('small',{},'일월화수목금토'[d.getDay()]+'요일')),
+      h('div',{className:'daylabel'},k?[`${d.getMonth()+1}월 ${d.getDate()}일`,h('small',{},'일월화수목금토'[d.getDay()]+'요일')]:'날짜 미정'),
       h('div',{className:'daycards'},l.map(e=>h('a',{href:'#/e/'+e.id,className:'card row-card'},
-        h('div',{className:'row-body'},h('span',{className:'time'},e.at.slice(11)),h('b',{},e.title),
+        h('div',{className:'row-body'},e.at?h('span',{className:'time'},e.at.slice(11)):null,h('b',{},e.title),
           e.place?h('span',{className:'line'},icon('pin'),e.place):null,
           h('span',{className:'line'},icon('user'),`참석 ${e.yes}명`),
           e.mine?h('span',{className:'tag '+e.mine},label[e.mine]):null)))))})};
   put(topbar(false),
     h('div',{className:'headrow'},h('h1',{},'번개'),h('button',{className:'pill',onclick:()=>need(()=>{location.hash='#/new'})},'+ 번개 만들기')),
-    days(upcoming), past.length?[h('h2',{style:'margin:16px 0'},'지난 번개'),days(past)]:null,
+    days(undated), days(upcoming), past.length?[h('h2',{style:'margin:16px 0'},'지난 번개'),days(past)]:null,
     me?h('div',{className:'narrow',style:'margin-top:32px'},
       card(h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
         h('div',{className:'in'},field('account','내 계좌',{value:my.account,maxLength:60,placeholder:'은행 계좌번호 예금주'})),
@@ -192,7 +192,7 @@ function formView(e){
       if(e)eventView(d);else location.hash='#/e/'+d.id})},
     h('div',{className:'in'},
       field('title','이름',{required:true,maxLength:60,value:e?e.title:''}),
-      field('at','일시',{required:true,type:'datetime-local',value:e?e.at:''}),
+      field('at','일시',{type:'datetime-local',value:e?e.at:''}),
       field('place','장소',{maxLength:80,value:e?e.place:''}),
       field('memo','메모',{maxLength:500,rows:3,value:e?e.memo:''},'textarea'),
       field('tables','테이블 수',{type:'number',min:0,max:10,value:e?e.tables:0}),
@@ -250,10 +250,10 @@ function eventView(e){
   const prop=(k,v)=>h('div',{className:'prop'},h('span',{},k),h('span',{},v));
   put(topbar(true),h('div',{className:'detail'},
     h('div',{className:'main'},h('h1',{},e.title),
-      h('div',{className:'props'},prop('일시',`${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]}) ${time}`),e.place?prop('장소',e.place):null,prop('만든 사람',e.owner)),
+      h('div',{className:'props'},prop('일시',e.at?`${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]}) ${time}`:'날짜 미정'),e.place?prop('장소',e.place):null,prop('만든 사람',e.owner)),
       h('div',{className:'actions'},h('button',{className:'pill',onclick:()=>copy(location.href,'링크를 복사했습니다')},'링크 복사'),
-        h('a',{className:'pill',href:gcal(e),target:'_blank',rel:'noopener'},'구글 캘린더'),
-        h('a',{className:'pill',href:`${BASE}api/events/${e.id}/ics`},'아이폰 캘린더')),
+        e.at?[h('a',{className:'pill',href:gcal(e),target:'_blank',rel:'noopener'},'구글 캘린더'),
+        h('a',{className:'pill',href:`${BASE}api/events/${e.id}/ics`},'아이폰 캘린더')]:null),
       h('div',{className:'card'},h('div',{className:'cardhead'},'참석 여부'),h('div',{className:'pad'},
         h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{'aria-pressed':String(mine===s),onclick:()=>need(async()=>{const cur=await call('GET','events/'+e.id);const now=(cur.rsvp.find(r=>r.nick===me.nick)||{}).status;
           await act('POST',`events/${e.id}/rsvp`,{status:nick&&now===s?null:s})})},label[s]))),
