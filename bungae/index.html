@@ -118,6 +118,8 @@ dialog .btn{margin-top:8px}
 .eye[aria-pressed=true]{color:var(--ink)}.eye[aria-pressed=true] .slash{display:none}
 .by{display:block}
 .login{padding:7px 16px;border-radius:8px;background:var(--accent);color:var(--on);font-size:14px;font-weight:600}
+.mine{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink)}
+.logout{padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -154,7 +156,7 @@ const label={yes:'참석',maybe:'미정',no:'불참'};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
 const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
 const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(ev.target))}catch{}finally{b.disabled=false}};
-const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,h('button',{className:'link',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
+const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,h('button',{className:'logout',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
 const dlg=document.getElementById('dlg');
 // 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
 function need(then,invite){
