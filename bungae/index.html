@@ -122,6 +122,7 @@ dialog .btn{margin-top:8px}
 .logout{padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
 .hint{margin:0;font-size:13.5px;font-weight:600}
 .hint:empty{display:none}
+.job{font-style:normal;font-size:10.5px;color:var(--muted);line-height:1.3}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -161,7 +162,12 @@ const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelecto
 const adminBox=()=>popup(false,h('h2',{},'비밀번호 초기화'),h('form',{onsubmit:onsubmit(async f=>{const nick=f.get('who').trim();if(nick&&confirm(nick+' 비밀번호를 초기화할까요?')){await call('POST','reset',{nick});dlg.close();toast('초기화했습니다')}})},
   h('div',{className:'in'},field('who','닉네임',{required:true,maxLength:20})),
   h('button',{type:'submit',className:'btn'},'초기화')));
-const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,me.admin?h('button',{className:'logout',onclick:adminBox},'관리'):null,h('button',{className:'logout',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
+function settings(){
+  popup(false,h('h2',{},'내 설정'),h('form',{onsubmit:onsubmit(async f=>{const job=f.get('job').trim(),area=f.get('area').trim();await call('POST','profile',{job,area});me.job=job;me.area=area;dlg.close();toast('저장했습니다')})},
+    h('div',{className:'in'},field('job','직무',{value:me.job,maxLength:30}),field('area','지역',{value:me.area,maxLength:30})),
+    h('button',{type:'submit',className:'btn'},'저장')));
+}
+const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,h('button',{className:'logout',onclick:()=>{settings();dlg.addEventListener('close',()=>route(),{once:true})}},'내 설정'),me.admin?h('button',{className:'logout',onclick:adminBox},'관리'):null,h('button',{className:'logout',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
 const dlg=document.getElementById('dlg');
 // 누르는 순간 본인 확인. 끝나면 하려던 일을 이어서 한다.
 function need(then,invite){
@@ -181,7 +187,10 @@ function need(then,invite){
     };
     show(h('h2',{},nick),h('form',{onsubmit:onsubmit(async f=>{
         if(!exists&&f.get('pin')!==f.get('pin2'))return toast('비밀번호가 서로 다릅니다');
-        const d=await call('POST','login',{nick,pin:f.get('pin'),invite:code});token=d.token;store.set(token);me=await call('GET','me');dlg.close();await then()})},
+        const d=await call('POST','login',{nick,pin:f.get('pin'),invite:code});token=d.token;store.set(token);me=await call('GET','me');
+        // 처음 만든 사람은 직무, 지역을 먼저 묻고, 창이 닫히면 하려던 일을 잇는다
+        if(!exists){settings();dlg.addEventListener('close',()=>setTimeout(then),{once:true});return}
+        dlg.close();await then()})},
       h('div',{className:'in'},pin('pin',exists?'비밀번호':code?'새 비밀번호 6~8자리':'새 비밀번호 4~8자리'),exists?null:pin('pin2','한 번 더')),
       h('button',{type:'submit',className:'btn'},exists?'확인':'비밀번호 설정')));
   };
@@ -276,6 +285,25 @@ function accountBox(e,payer,amount){
   };
   return h('button',{className:'acct',onclick:open},h('span',{},h('small',{},bank),no),h('em',{},'QR · 복사 ›'));
 }
+// 자리 배치도를 그림 파일로 만든다. 휴대폰은 공유 창, 컴퓨터는 내려받기
+function saveChart(e,r){
+  const cols=Math.min(2,r.tables), W=1080, pad=40, gap=32, tw=(W-pad*2-gap*(cols-1))/cols, seatH=110, th=seatH*2+90+16;
+  const cv=h('canvas',{width:W,height:pad*2+90+Math.ceil(r.tables/cols)*(th+gap)-gap}), g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.textAlign='center';g.textBaseline='middle';
+  const box=(x,y,w,ht,fill,label,size)=>{g.beginPath();g.roundRect(x,y,w,ht,14);g.fillStyle=fill;g.fill();
+    g.fillStyle='#37352f';g.font=`600 ${size}px -apple-system,sans-serif`;g.fillText(label,x+w/2,y+ht/2,w-12)};
+  g.fillStyle='#191e28';g.textAlign='left';g.font='700 40px -apple-system,sans-serif';
+  g.fillText([e.title,r.no+'차',r.place].filter(Boolean).join(' · '),pad,pad+24,W-pad*2);g.textAlign='center';
+  for(let t=0;t<r.tables;t++){
+    const x=pad+(t%cols)*(tw+gap), y=pad+90+Math.floor(t/cols)*(th+gap), sw=(tw-8*(r.side-1))/r.side;
+    [0,1].forEach(side=>{for(let i=0;i<r.side;i++){const who=r.seats[t*r.side*2+side*r.side+i];
+      box(x+i*(sw+8),y+side*(seatH+106),sw,seatH,who?'#fdecc8':'#f6f5f4',who||'',30)}});
+    box(x,y+seatH+8,tw,90,'#e3e2e0','테이블 '+'ABCDEFGHIJ'[t],30);
+  }
+  cv.toBlob(blob=>{const name=`${e.title} ${r.no}차 배치도.png`, file=new File([blob],name,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
+    const a=h('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove()});
+}
 function calendarPopup(e,r){
   const done=()=>setTimeout(()=>dlg.close(),300);
   popup(false,h('h2',{},'캘린더에 넣기'),h('p',{},[shortDate(e.at),r.time,r.place].filter(Boolean).join(' · ')),
@@ -362,7 +390,7 @@ function eventView(e){
     const card=(n,i,opt={})=>{
       const b=opt.money&&bill(n,r.id), p=r.rsvp.find(x=>x.nick===n)||{};
       const many=b&&b.items.length>1;
-      const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null];
+      const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),e.profiles[n]?h('em',{className:'job'},e.profiles[n]):null,p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null];
       const tap=opt.tap||(me&&me.admin&&n!==nick?()=>confirm(n+' 님을 명단에서 뺄까요?')&&act('POST',path+'rsvp',{nick:n,status:null}):null);
       return h('div',{className:'seat'+(n===nick?' me':many?' l':'')},tap?h('button',{className:'who',onclick:tap},kids):h('div',{className:'who'},kids),
         b?copyBtn(b):null);
@@ -391,6 +419,7 @@ function eventView(e){
       h('div',{className:'rsvp'},h('span',{},my.status?'내 응답':'참석하시나요?'),
         h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{className:s,'aria-pressed':String(my.status===s),onclick:()=>vote(s)},label[s])))),
       tables,
+      tables?h('button',{className:'btn sub',onclick:()=>saveChart(e,r)},'배치도 저장'):null,
       standing.length?grid(standing,true):null,
       ['maybe','no'].map(s=>{const l=r.rsvp.filter(p=>p.status===s);return l.length?[h('div',{className:'label'},`${label[s]} ${l.length}`),grid(l)]:null}),
       people.length?[h('h2',{className:'paytitle'},h('span',{className:'chip pay'},'정산'),r.no+'차'),settleBox(r)]:null);
