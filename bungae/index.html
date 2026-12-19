@@ -345,7 +345,7 @@ function eventView(e){
     const card=(n,i,opt={})=>{
       const b=opt.money&&bill(n,r.id), p=r.rsvp.find(x=>x.nick===n)||{};
       const many=b&&b.items.length>1;
-      const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),p.fresh&&p.status==='yes'?h('span',{className:'tag yes'},'신규'):null,p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null];
+      const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null];
       const tap=opt.tap||(me&&me.admin&&n!==nick?()=>confirm(n+' 님을 명단에서 뺄까요?')&&act('POST',path+'rsvp',{nick:n,status:null}):null);
       return h('div',{className:'seat'+(n===nick?' me':many?' l':'')},tap?h('button',{className:'who',onclick:tap},kids):h('div',{className:'who'},kids),
         b?copyBtn(b):null);
@@ -373,7 +373,6 @@ function eventView(e){
         r.booker?h('span',{},'예약자 '+r.booker):null),
       h('div',{className:'rsvp'},h('span',{},my.status?'내 응답':'참석하시나요?'),
         h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{className:s,'aria-pressed':String(my.status===s),onclick:()=>vote(s)},label[s])))),
-      my.status==='yes'?h('div',{className:'chips'},h('label',{},h('input',{type:'checkbox',checked:!!my.fresh,onchange:ev=>act('POST',path+'rsvp',{fresh:ev.target.checked})}),'신규신청')):null,
       tables,
       standing.length?grid(standing,true):null,
       ['maybe','no'].map(s=>{const l=r.rsvp.filter(p=>p.status===s);return l.length?[h('div',{className:'label'},`${label[s]} ${l.length}`),grid(l)]:null}),
