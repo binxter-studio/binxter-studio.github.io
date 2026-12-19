@@ -163,8 +163,8 @@ const adminBox=()=>popup(false,h('h2',{},'비밀번호 초기화'),h('form',{ons
   h('div',{className:'in'},field('who','닉네임',{required:true,maxLength:20})),
   h('button',{type:'submit',className:'btn'},'초기화')));
 function settings(){
-  popup(false,h('h2',{},'내 설정'),h('form',{onsubmit:onsubmit(async f=>{const job=f.get('job').trim(),area=f.get('area').trim();await call('POST','profile',{job,area});me.job=job;me.area=area;dlg.close();toast('저장했습니다')})},
-    h('div',{className:'in'},field('job','직무',{value:me.job,maxLength:30}),field('area','회사 지역',{value:me.area,maxLength:30})),
+  popup(false,h('h2',{},'내 설정'),h('form',{onsubmit:onsubmit(async f=>{await call('POST','profile',{nick:f.get('nick').trim(),job:f.get('job').trim(),area:f.get('area').trim()});me=await call('GET','me');dlg.close();toast('저장했습니다')})},
+    h('div',{className:'in'},field('nick','닉네임',{value:me.nick,maxLength:20,required:true}),field('job','직무',{value:me.job,maxLength:30}),field('area','회사 지역',{value:me.area,maxLength:30})),
     h('button',{type:'submit',className:'btn'},'저장')));
 }
 const topbar=back=>h('div',{className:'top'},back?h('a',{href:'#/'},'‹ 번개 목록'):h('span',{}),me?h('span',{className:'mine'},me.nick,h('button',{className:'logout',onclick:()=>{settings();dlg.addEventListener('close',()=>route(),{once:true})}},'내 설정'),me.admin?h('button',{className:'logout',onclick:adminBox},'관리'):null,h('button',{className:'logout',onclick:async()=>{try{await call('POST','logout')}catch{}token=null;me=null;store.set(null);route()}},'로그아웃')):h('button',{className:'login',onclick:()=>need(route)},'로그인'));
@@ -192,8 +192,13 @@ function need(then,invite){
         if(!exists){settings();dlg.addEventListener('close',()=>setTimeout(then),{once:true});return}
         dlg.close();await then()})},
       h('div',{className:'in'},pin('pin',exists?'비밀번호':code?'새 비밀번호 6~8자리':'새 비밀번호 4~8자리'),exists?null:pin('pin2','한 번 더')),
-      h('button',{type:'submit',className:'btn'},exists?'확인':'비밀번호 설정')));
+      h('button',{type:'submit',className:'btn'},exists?'확인':'비밀번호 설정')),
+      exists&&!code?h('button',{type:'button',className:'btn sub',onclick:()=>namesake(nick)},'닉네임이 같은 다른 사람이에요'):null);
   };
+  const namesake=nick=>show(h('h2',{},nick),h('form',{onsubmit:onsubmit(async f=>{const job=f.get('job').trim();if(!job)return;
+      const next=`${nick}(${job})`;password(next,(await call('POST','check',{nick:next})).exists)})},
+    h('div',{className:'in'},field('job','내 직무',{required:true,maxLength:8})),
+    h('button',{type:'submit',className:'btn'},'다음')));
   if(invite)password(invite.nick,invite.exists,invite.code);else ask();
 }
 let month=null;
