@@ -1,8 +1,8 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>번개</title>
-<meta property="og:title" content="번개">
+<title>IT 산업군 번개</title>
+<meta property="og:title" content="IT 산업군 번개">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffffff;--warm:#f6f5f4;--ink:rgba(0,0,0,.92);--ink2:#37352f;--muted:#787774;--faint:#a39e98;--line:rgba(0,0,0,.09);--accent:#ffd21e;--on:#191e28;
@@ -105,9 +105,6 @@ html:has(dialog[open]){overflow:hidden}
 .seat.me.l{background:var(--t-grn-bg);color:var(--t-grn)}
 .round>.meta{margin-top:-8px}
 dialog .btn{margin-top:8px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
-.tabs a{padding:6px 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs a[aria-current=true]{color:var(--ink);border-bottom-color:var(--accent)}
 .nav{width:36px;height:32px;border:1px solid var(--line);border-radius:8px;font-size:18px;line-height:1}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
 .cal>b{padding:6px 0;text-align:center;font-size:12px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line)}
@@ -171,7 +168,7 @@ function need(then){
   ask();
 }
 let month=null;
-function calendar(events,today){
+function calendar(events,today,rows){
   const box=h('div',{className:'section'});
   const draw=()=>{
     const [y,m]=month.split('-').map(Number), first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate();
@@ -181,7 +178,8 @@ function calendar(events,today){
         events.filter(e=>e.at===date).map(e=>h('a',{href:'#/e/'+e.id,className:'ev'+(date<today?' old':'')},e.title)))};
     box.replaceChildren(
       h('div',{className:'head'},h('button',{className:'nav','aria-label':'이전 달',onclick:()=>move(-1)},'‹'),h('h2',{},`${y}년 ${m}월`),h('button',{className:'nav','aria-label':'다음 달',onclick:()=>move(1)},'›')),
-      h('div',{className:'cal'},[...'일월화수목금토'].map(w=>h('b',{},w)),Array.from({length:first},()=>h('div',{})),Array.from({length:days},(_,i)=>cell(i+1))));
+      h('div',{className:'cal'},[...'일월화수목금토'].map(w=>h('b',{},w)),Array.from({length:first},()=>h('div',{})),Array.from({length:days},(_,i)=>cell(i+1))),
+      ...[rows(events.filter(e=>e.at.startsWith(month)).sort((a,b)=>(a.at+a.time).localeCompare(b.at+b.time)))].filter(Boolean));
   };
   month=month||today.slice(0,7);draw();
   return box;
@@ -190,17 +188,15 @@ async function listView(n){
   const events=await call('GET','events'),my=me;
   if(n!==seq)return;
   const now=new Date(), today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  const undated=events.filter(e=>!e.at), upcoming=events.filter(e=>e.at&&e.at>=today).reverse(), past=events.filter(e=>e.at&&e.at<today);
+  const undated=events.filter(e=>!e.at);
   const rows=l=>l.length?h('div',{className:'sum'},l.map(e=>h('a',{href:'#/e/'+e.id},
     h('span',{},e.title,h('small',{},[shortDate(e.at),e.time,e.place].filter(Boolean).join(' · '))),
     h('span',{style:'flex:none;text-align:right'},`${e.yes}명`,e.mine?h('small',{},label[e.mine]):null)))):null;
-  const cal=location.hash==='#/cal';
   put(topbar(false),
-    h('div',{className:'head'},h('h1',{},'번개')),
+    h('div',{className:'head'},h('h1',{},'IT 산업군 번개')),
     h('button',{className:'btn',onclick:()=>need(()=>{location.hash='#/new'})},'번개 만들기'),
-    h('div',{className:'tabs'},h('a',{href:'#/','aria-current':String(!cal)},'목록'),h('a',{href:'#/cal','aria-current':String(cal)},'캘린더')),
-    cal?calendar(events,today):[rows([...undated,...upcoming]),
-    past.length?h('div',{className:'section'},h('h2',{},'지난 번개'),rows(past)):null],
+    calendar(events,today,rows),
+    undated.length?h('div',{className:'section'},h('h2',{},'날짜 미정'),rows(undated)):null,
     me?h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
       h('div',{className:'in'},field('account','내 계좌',{value:my.account,maxLength:60,placeholder:'은행 계좌번호 예금주'})),
       h('button',{type:'submit',className:'btn sub'},'계좌 저장')):null,
