@@ -105,6 +105,17 @@ html:has(dialog[open]){overflow:hidden}
 .seat.me.l{background:var(--t-grn-bg);color:var(--t-grn)}
 .round>.meta{margin-top:-8px}
 dialog .btn{margin-top:8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs a{padding:6px 12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.nav{width:36px;height:32px;border:1px solid var(--line);border-radius:8px;font-size:18px;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.cal>b{padding:6px 0;text-align:center;font-size:12px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line)}
+.cal>div{min-height:68px;padding:4px 2px;border-bottom:1px solid var(--line)}
+.cell i{display:inline-block;min-width:22px;font-style:normal;font-size:12px;text-align:center;border-radius:999px}
+.cell.today i{background:var(--ink2);color:#fff}
+.ev{display:block;margin-top:3px;padding:2px 4px;border-radius:4px;background:var(--t-yel-bg);color:var(--t-yel);font-size:11px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.ev.old{background:#f1f1ef;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -159,6 +170,22 @@ function need(then){
   };
   ask();
 }
+let month=null;
+function calendar(events,today){
+  const box=h('div',{className:'section'});
+  const draw=()=>{
+    const [y,m]=month.split('-').map(Number), first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate();
+    const move=k=>{const d=new Date(y,m-1+k,1);month=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;draw()};
+    const cell=i=>{const date=`${month}-${String(i).padStart(2,'0')}`;
+      return h('div',{className:'cell'+(date===today?' today':'')},h('i',{},i),
+        events.filter(e=>e.at===date).map(e=>h('a',{href:'#/e/'+e.id,className:'ev'+(date<today?' old':'')},e.title)))};
+    box.replaceChildren(
+      h('div',{className:'head'},h('button',{className:'nav','aria-label':'이전 달',onclick:()=>move(-1)},'‹'),h('h2',{},`${y}년 ${m}월`),h('button',{className:'nav','aria-label':'다음 달',onclick:()=>move(1)},'›')),
+      h('div',{className:'cal'},[...'일월화수목금토'].map(w=>h('b',{},w)),Array.from({length:first},()=>h('div',{})),Array.from({length:days},(_,i)=>cell(i+1))));
+  };
+  month=month||today.slice(0,7);draw();
+  return box;
+}
 async function listView(n){
   const events=await call('GET','events'),my=me;
   if(n!==seq)return;
@@ -167,11 +194,13 @@ async function listView(n){
   const rows=l=>l.length?h('div',{className:'sum'},l.map(e=>h('a',{href:'#/e/'+e.id},
     h('span',{},e.title,h('small',{},[shortDate(e.at),e.time,e.place].filter(Boolean).join(' · '))),
     h('span',{style:'flex:none;text-align:right'},`${e.yes}명`,e.mine?h('small',{},label[e.mine]):null)))):null;
+  const cal=location.hash==='#/cal';
   put(topbar(false),
     h('div',{className:'head'},h('h1',{},'번개')),
     h('button',{className:'btn',onclick:()=>need(()=>{location.hash='#/new'})},'번개 만들기'),
-    rows([...undated,...upcoming]),
-    past.length?h('div',{className:'section'},h('h2',{},'지난 번개'),rows(past)):null,
+    h('div',{className:'tabs'},h('a',{href:'#/','aria-current':String(!cal)},'목록'),h('a',{href:'#/cal','aria-current':String(cal)},'캘린더')),
+    cal?calendar(events,today):[rows([...undated,...upcoming]),
+    past.length?h('div',{className:'section'},h('h2',{},'지난 번개'),rows(past)):null],
     me?h('form',{onsubmit:onsubmit(async f=>{await call('POST','account',{account:f.get('account')});my.account=f.get('account');toast('저장했습니다')})},
       h('div',{className:'in'},field('account','내 계좌',{value:my.account,maxLength:60,placeholder:'은행 계좌번호 예금주'})),
       h('button',{type:'submit',className:'btn sub'},'계좌 저장')):null,
