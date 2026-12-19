@@ -104,6 +104,7 @@ html:has(dialog[open]){overflow:hidden}
 .paytitle{padding-top:8px}
 .seat.me.l{background:var(--t-grn-bg);color:var(--t-grn)}
 .round>.meta{margin-top:-8px}
+dialog .btn{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink2);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 </style>
 </head><body>
@@ -236,6 +237,12 @@ function accountBox(e,payer,amount){
   };
   return h('button',{className:'acct',onclick:open},h('span',{},h('small',{},bank),no),h('em',{},'QR · 복사 ›'));
 }
+function calendarPopup(e,r){
+  const done=()=>setTimeout(()=>dlg.close(),300);
+  popup(false,h('h2',{},'캘린더에 넣기'),h('p',{},[shortDate(e.at),r.time,r.place].filter(Boolean).join(' · ')),
+    h('a',{className:'btn',href:gcal(e,r),target:'_blank',rel:'noopener',onclick:done},'구글 캘린더'),
+    h('a',{className:'btn sub',href:`${BASE}api/events/${e.id}/ics`,onclick:done},'아이폰 캘린더'));
+}
 function eventView(e){
   const nick=me&&me.nick;
   const reload=async()=>eventView(await call('GET','events/'+e.id));
@@ -290,7 +297,9 @@ function eventView(e){
     const my=r.rsvp.find(p=>p.nick===nick)||{}, path=`rounds/${r.id}/`;
     const vote=s=>need(async()=>{const cur=(await call('GET','events/'+e.id)).rounds.find(x=>x.id===r.id);
       const now=cur&&(cur.rsvp.find(p=>p.nick===me.nick)||{}).status;
-      await act('POST',path+'rsvp',{status:nick&&now===s?null:s})});
+      const status=nick&&now===s?null:s;
+      await act('POST',path+'rsvp',{status});
+      if(status==='yes'&&e.at&&app.querySelector('.seg button.yes[aria-pressed=true]'))calendarPopup(e,r)});
     const take=(no,who)=>need(async()=>{
       if(who&&who!==me.nick){if(!me.admin)return toast('이미 찬 자리입니다');if(!confirm(who+' 자리를 비울까요?'))return}
       await act('POST',path+'seat',{no})});
@@ -321,7 +330,7 @@ function eventView(e){
       h('h2',{},h('span',{className:'chip att'},r.no+'차'),[r.time,r.place].filter(Boolean).join(' · '),` (${yes.length}명)`),
       h('div',{className:'meta'},
         r.link?h('a',{href:r.link,target:'_blank',rel:'noopener'},'지도'):null,
-        e.at?h('a',{href:gcal(e,r),target:'_blank',rel:'noopener'},'구글 캘린더'):null,
+        e.at&&my.status==='yes'?h('button',{onclick:()=>calendarPopup(e,r)},'캘린더에 넣기'):null,
         my.status||boss?h('label',{},r.receipt?'영수증 바꾸기':'영수증 올리기',h('input',{type:'file',accept:'image/*',hidden:true,onchange:async ev=>{const f=ev.target.files[0];if(!f)return;try{await call('POST',path+'receipt',{img:await shrink(f)});await reload();toast('올렸습니다')}catch{toast('올리지 못했습니다')}}})):null,
         r.booker?h('span',{},'예약자 '+r.booker):null),
       h('div',{className:'rsvp'},h('span',{},my.status?'내 응답':'참석하시나요?'),
@@ -337,7 +346,6 @@ function eventView(e){
     h('h1',{},e.title),
     h('div',{className:'meta'},h('span',{},shortDate(e.at)),
       h('button',{onclick:()=>copy(location.href,'링크를 복사했습니다')},'링크 복사'),
-      e.at?h('a',{href:`${BASE}api/events/${e.id}/ics`},'아이폰 캘린더'):null,
       boss?[h('button',{onclick:()=>formView(e)},'번개 수정'),h('button',{onclick:async()=>{if(confirm('이 번개를 삭제할까요?')){await call('DELETE','events/'+e.id);location.hash='#/'}}},'번개 삭제')]:null),
     e.memo?h('p',{className:'note'},e.memo):null,
     e.rounds.map(roundBox));
