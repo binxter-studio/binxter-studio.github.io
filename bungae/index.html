@@ -183,6 +183,7 @@ function need(then,invite){
       const input=label.querySelector('input'), eye=h('button',{type:'button',className:'eye','aria-label':'비밀번호 보기','aria-pressed':'false'});
       eye.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>';
       eye.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';eye.setAttribute('aria-pressed',String(show))});
+      input.addEventListener('input',()=>{const v=input.value.replace(/\D/g,'');if(v!==input.value)input.value=v});
       const line=h('span',{className:'pinline'});label.append(line);line.append(input,eye);
       return label;
     };
