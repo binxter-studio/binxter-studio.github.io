@@ -156,6 +156,7 @@ async function call(method,path,body){
 }
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const label={yes:'참석',maybe:'미정',no:'불참'};
+const modes={online:'온라인',offline:'오프라인'};
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast(t)}}
 const field=(name,title,props={},tag='input')=>h('label',{},title,h(tag,{name,...props}));
 const onsubmit=fn=>async ev=>{ev.preventDefault();const b=ev.target.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(ev.target))}catch{}finally{b.disabled=false}};
@@ -400,7 +401,7 @@ function eventView(e){
     const card=(n,i,opt={})=>{
       const b=opt.money&&bill(n,r.id), p=r.rsvp.find(x=>x.nick===n)||{};
       const many=b&&b.items.length>1;
-      const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),e.profiles[n]?h('em',{className:'job'},e.profiles[n]):null,p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null];
+      const kids=[h('i',{},i+(many?' ✓':'')),h('span',{},n),e.profiles[n]?h('em',{className:'job'},e.profiles[n]):null,p.status==='no'&&p.was_yes?h('span',{className:'tag'},'참석 취소'):null,p.status==='yes'&&p.mode?h('span',{className:'tag'},modes[p.mode]):null];
       const tap=opt.tap||(me&&me.admin&&n!==nick?()=>confirm(n+' 님을 명단에서 뺄까요?')&&act('POST',path+'rsvp',{nick:n,status:null}):null);
       return h('div',{className:'seat'+(n===nick?' me':many?' l':'')},tap?h('button',{className:'who',onclick:tap},kids):h('div',{className:'who'},kids),
         b?copyBtn(b):null);
@@ -428,6 +429,8 @@ function eventView(e){
         r.booker?h('span',{},'예약자 '+r.booker):null),
       h('div',{className:'rsvp'},h('span',{},my.status?'내 응답':'참석하시나요?'),
         h('div',{className:'seg'},['yes','maybe','no'].map(s=>h('button',{className:s,'aria-pressed':String(my.status===s),onclick:()=>vote(s)},label[s])))),
+      my.status==='yes'?h('div',{className:'rsvp'},h('span',{},'참석 방식'),
+        h('div',{className:'seg'},Object.keys(modes).map(m=>h('button',{className:'yes','aria-pressed':String(my.mode===m),onclick:()=>need(()=>act('POST',path+'rsvp',{mode:m}))},modes[m])))):null,
       tables,
       tables?h('button',{className:'btn sub',onclick:()=>saveChart(e,r)},'배치도 저장'):null,
       standing.length?grid(standing,true):null,
